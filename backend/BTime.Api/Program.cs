@@ -80,9 +80,8 @@ builder.Services.AddAuthentication(options =>
 
             // Verifichiamo se la richiesta è diretta al nostro Hub SignalR
             var path = context.HttpContext.Request.Path;
-
-            if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs/watch-party"))
-                context.Token = accessToken; // Consegniamo il token al middleware JWT che lo validerà normalmente
+            if (!string.IsNullOrEmpty(accessToken) && path.StartsWithSegments("/hubs"))
+                context.Token = accessToken;
 
             return Task.CompletedTask;
         }
@@ -204,7 +203,8 @@ app.MapGet("/health", async (AppDbContext db) =>
 // Controllers
 app.MapControllers();
 
-// Mappa l'endpoint WebSocket/SignalR per le Watch Party
+app.MapHub<NotificationHub>("/hubs/notifications");
+
 app.MapHub<WatchPartyHub>("/hubs/watch-party");
 
 // Assicura in modo idempotente la colonna AvatarUrl sulla tabella Users
