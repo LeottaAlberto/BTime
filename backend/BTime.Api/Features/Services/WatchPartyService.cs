@@ -208,6 +208,12 @@ public class WatchPartyService
         }
     }
 
+    public WatchPartyRoom? GetRoom(string roomCode)
+    {
+        var normCode = roomCode.Trim().ToUpperInvariant();
+        return _rooms.TryGetValue(normCode, out var room) ? room : null;
+    }
+
     private static string GenerateRoomCode()
     {
         const string chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Esclusi 0/O e 1/I per non confonderli

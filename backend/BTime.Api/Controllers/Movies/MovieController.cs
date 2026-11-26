@@ -2,9 +2,13 @@
 using BTime.Api.Data;
 using BTime.Api.Enums;
 using BTime.Api.Features.Dashboard.Movies;
+using BTime.Api.Features.Notifications;
+using BTime.Api.Features.Services;
+using BTime.Api.Hubs;
 using BTime.Api.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
 
 namespace BTime.Api.Controllers.Dashboard
@@ -12,9 +16,11 @@ namespace BTime.Api.Controllers.Dashboard
     [ApiController]
     [Route("api/dashboard/movies")]
     [Authorize]
-    public class MovieController(AppDbContext db) : ControllerBase
+    public class MovieController(AppDbContext db, WatchPartyService partyService, IHubContext<NotificationHub> hubContext) : ControllerBase
     {
         private readonly AppDbContext _db = db;
+        private readonly WatchPartyService _partyService = partyService;
+        private readonly IHubContext<NotificationHub> _hubContext = hubContext;
 
         [HttpGet("hero-banner")]
         public async Task<ActionResult<HeroBannerRes>> GetHeroBanner()
@@ -595,12 +601,87 @@ namespace BTime.Api.Controllers.Dashboard
             return Ok(new { message = isCompleted ? "Contenuto completato." : "Progresso salvato." });
         }
 
+        [HttpPost("watch-party/{roomCode}/invite/{friendUserId:guid}")]
+        public async Task<IActionResult> InviteFriendToWatchParty(string roomCode, Guid friendUserId)
+        {
+            var normCode = roomCode.Trim().ToUpperInvariant();
+            var currId = GetCurrentUserId();
+
+            if (currId is null)
+                return Unauthorized(new { message = "Invalid token or user not authenticated." });
+
+            var room = _partyService.GetRoom(normCode);
+
+            if (room is null)
+                return NotFound(new { message = "Watch party room not found or has ended." });
+
+            if (!room.Participants.Any(p => p.UserId == currId.ToString()))
+                return Forbid();
+
+            var isFriend = await _db.Friendships
+                .AnyAsync(f => f.Status == FriendshipStatus.Accepted &&
+                  ((f.RequesterId == currId && f.ReceiverId == friendUserId) ||
+                   (f.ReceiverId == currId && f.RequesterId == friendUserId)));
+
+            if (!isFriend)
+                return BadRequest(new { message = "You can only invite confirmed friends." });
+
+            var notif = new Notification
+            {
+                ReceiverId = friendUserId,
+                RequesterId = currId,
+                Type = NotificationType.WatchPartyInvite,
+                Message = $"{User.FindFirstValue(ClaimTypes.Name) ?? "A friend"} invited you to join a Watch Party.",
+                Url = $"/dashboard/movies/watch/{room.MediaId}?room={room.RoomCode}",
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _db.Add(notif);
+
+            await _db.SaveChangesAsync();
+
+            await _hubContext.Clients.User(friendUserId.ToString()).SendAsync("ReceiveNotification", new NotificationDto
+            {
+                NotificationId = notif.Id,
+                AvatarUrl = User.FindFirstValue("AvatarUrl"),
+                Message = notif.Message,
+                Type = notif.Type,
+                Date = notif.CreatedAt,
+                IsRead = false,
+                DestinationUrl = notif.Url
+            });
+
+            return Ok();
+        }
+
+        [HttpGet("watch-party/{roomCode}/status")]
+        public IActionResult GetWatchPartyStatus(string roomCode)
+        {
+            var room = _partyService.GetRoom(roomCode);
+            if (room == null)
+                return Ok(new { isActive = false, message = "Watch party has ended or does not exist." });
+            
+            return Ok(new
+            {
+                isActive = true,
+                mediaId = room.MediaId,
+                mediaType = room.MediaType,
+                roomCode = room.RoomCode
+            });
+        }
+
         private string FormatUrl(string? path)
         {
             if (string.IsNullOrWhiteSpace(path)) return string.Empty;
             if (path.StartsWith("http://", StringComparison.OrdinalIgnoreCase) || path.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
                 return path;
             return $"{Request.Scheme}://{Request.Host}{path}";
+        }
+
+        private Guid? GetCurrentUserId()
+        {
+            var claim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            return Guid.TryParse(claim, out var userId) ? userId : null;
         }
     }
 }
