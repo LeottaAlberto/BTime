@@ -1,14 +1,11 @@
 import { HttpClient, HttpContext } from "@angular/common/http";
 import { computed, inject, Injectable, signal } from "@angular/core";
 import { Router } from "@angular/router";
-import { LoginResponse } from "../interfaces/login/loginResponse.interface";
+import { LoginRequest, LoginResponse } from "../interfaces/login/login.interface";
 import { jwtDecode } from "jwt-decode";
-import { LoginRequest } from "../interfaces/login/loginRequest.interface";
-import { RegisterRequest } from "../interfaces/register/registerRequest.interface";
-import { RegisterResponse } from "../interfaces/register/registerResponse.interface";
+import { RegisterRequest, RegisterResponse } from "../interfaces/register/register.interface";
 import { Observable, tap } from "rxjs";
-import { RefreshTokenResponse } from "../interfaces/refreshToken/refreshTokenResponse.interface";
-import { RefreshTokenRequest } from "../interfaces/refreshToken/refreshTokenRequest.interface";
+import { RefreshTokenRequest, RefreshTokenResponse } from "../interfaces/refreshToken/refreshToken.interface";
 import { environment } from "../../../environments/environment";
 import { isTvAppBTimeClient } from "../services/deviceInfo/parseUserAgent.service";
 import {
