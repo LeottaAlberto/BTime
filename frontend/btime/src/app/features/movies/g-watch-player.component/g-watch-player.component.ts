@@ -1,7 +1,7 @@
 import { Component, inject, input, OnDestroy, OnInit, signal, WritableSignal } from "@angular/core";
 import { MovieService } from "../../../core/services/dashboard/movies.service";
 import { ActivatedRoute, Router } from "@angular/router";
-import { EpisodeDetail } from "../../../core/interfaces/dashboard/movies/seriesDetail.interface";
+import { EpisodeDetail } from "../../../core/interfaces/dashboard/movies/movies.interface";
 import { environment } from "../../../../environments/environment";
 import { GCustomPlayerComponent } from "../g-custom-player.component/g-custom-player.component";
 import { Location } from "@angular/common";

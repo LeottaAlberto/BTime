@@ -1,6 +1,6 @@
 import { Component, computed, inject, OnDestroy, OnInit, signal, WritableSignal, } from "@angular/core";
 import { AuthService } from "../../../core/auth/auth.service";
-import { LoginRequest } from "../../../core/interfaces/login/loginRequest.interface";
+import { LoginRequest } from "../../../core/interfaces/login/login.interface";
 import { Router } from "@angular/router";
 import { getClientDeviceInfo, isDesktopClient, isTvAppBTimeClient, isTvClient, } from "../../../core/services/deviceInfo/parseUserAgent.service";
 import { LoadingService } from "../../../core/services/loading.service";

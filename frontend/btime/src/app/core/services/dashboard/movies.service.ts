@@ -1,13 +1,16 @@
 import { HttpClient, HttpContext } from "@angular/common/http";
 import { inject, Injectable, signal, WritableSignal } from "@angular/core";
 import { Observable, tap } from "rxjs";
-import { HeroBannerRes } from "../../interfaces/dashboard/movies/heroBanner.interface";
+import {
+  EpisodeDetail,
+  HeroBannerRes,
+  MovieCard,
+  SaveProgressReq,
+  SeriesCard,
+  SeriesDetail,
+  WatchingMovies,
+} from "../../interfaces/dashboard/movies/movies.interface";
 import { environment } from "../../../../environments/environment";
-import { WatchingMovies } from "../../interfaces/dashboard/movies/watchingMovies.interface";
-import { MovieCard } from "../../interfaces/dashboard/movies/movieCard.interface";
-import { SeriesCard } from "../../interfaces/dashboard/movies/seriesCard.interface";
-import { EpisodeDetail, SeriesDetail } from "../../interfaces/dashboard/movies/seriesDetail.interface";
-import { SaveProgressReq } from "../../interfaces/dashboard/movies/saveProgressReq.interface";
 import { SKIP_LOADING } from "../../http/http-context.tokens";
 
 @Injectable({ providedIn: "root" })

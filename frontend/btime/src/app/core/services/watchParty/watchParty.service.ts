@@ -1,11 +1,13 @@
 import * as signalR from "@microsoft/signalr";
 import { computed, inject, Injectable, signal, WritableSignal } from "@angular/core";
 import { Subject } from "rxjs";
-import { WatchPartyRoom } from "../../interfaces/watchParty/watchPartyRoom.interface";
+import {
+  ReceiveSyncAction,
+  WatchPartyParticipant,
+  WatchPartyRoom,
+} from "../../interfaces/watchParty/watchParty.interface";
 import { AuthService } from "../../auth/auth.service";
 import { environment } from "../../../../environments/environment";
-import { WatchPartyParticipant } from "../../interfaces/watchParty/watchPartyParticipant.interface";
-import { ReceiveSyncAction } from "../../interfaces/watchParty/receiveSyncAction.interface";
 import { MediaType } from "../../enums/mediaType.enum";
 
 @Injectable({ providedIn: "root" })

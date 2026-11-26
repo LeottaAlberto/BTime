@@ -1,4 +1,4 @@
-import { LoginResponse } from "../login/loginResponse.interface";
+import { LoginResponse } from "../login/login.interface";
 
 export interface QrCreateRequest {
   IpAddress: string;

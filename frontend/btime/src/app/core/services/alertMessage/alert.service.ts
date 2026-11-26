@@ -1,5 +1,5 @@
 import { Injectable, signal, WritableSignal } from "@angular/core";
-import { AlertOptions } from "../../interfaces/service/alertOption.interface";
+import { AlertOptions } from "../../interfaces/service/service.interface";
 import { StatusType } from "../../enums/statusType.enum";
 
 @Injectable({ providedIn: "root" })

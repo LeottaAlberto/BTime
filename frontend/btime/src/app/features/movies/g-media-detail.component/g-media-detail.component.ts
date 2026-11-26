@@ -1,8 +1,7 @@
 import { Component, computed, inject, input, OnInit, signal, WritableSignal } from "@angular/core";
 import { ActivatedRoute, Router } from "@angular/router";
 import { MovieService } from "../../../core/services/dashboard/movies.service";
-import { SeriesCard } from "../../../core/interfaces/dashboard/movies/seriesCard.interface";
-import { SeriesDetail, SeasonDetail, EpisodeDetail } from "../../../core/interfaces/dashboard/movies/seriesDetail.interface";
+import { EpisodeDetail, SeasonDetail, SeriesCard, SeriesDetail } from "../../../core/interfaces/dashboard/movies/movies.interface";
 import { environment } from "../../../../environments/environment";
 import { GSeasonTabComponent } from "../g-season-tab.component/g-season-tab.component";
 import { GEpisodeCardComponent } from "../g-episode-card.component/g-episode-card.component";

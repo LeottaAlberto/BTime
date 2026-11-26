@@ -1,5 +1,5 @@
 import { Injectable, signal, WritableSignal } from "@angular/core";
-import { GlobalErrorOption } from "../../interfaces/service/globalErrorOption.interface";
+import { GlobalErrorOption } from "../../interfaces/service/service.interface";
 
 @Injectable({ providedIn: "root" })
 export class GlobalService {

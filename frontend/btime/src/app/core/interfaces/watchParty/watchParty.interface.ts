@@ -1,5 +1,12 @@
 import { MediaType } from "../../enums/mediaType.enum";
-import { WatchPartyParticipant } from "./watchPartyParticipant.interface";
+
+export interface WatchPartyParticipant {
+  connectionId: string;
+  userId: string;
+  username: string;
+  canControl: boolean;
+  isHost: boolean;
+}
 
 export interface WatchPartyRoom {
   roomCode: string;
@@ -10,4 +17,11 @@ export interface WatchPartyRoom {
   currentTimeSeconds: number;
   lastUpdatedUtc?: string;
   participants: WatchPartyParticipant[];
+}
+
+export interface ReceiveSyncAction {
+  action: string;
+  currentTime: number;
+  isPlaying: boolean;
+  triggeredBy: string;
 }

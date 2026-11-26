@@ -1,12 +1,11 @@
 import { Component, computed, effect, ElementRef, HostListener, inject, input, OnDestroy, OnInit, output, signal, viewChild, WritableSignal} from "@angular/core";
 import { Router } from "@angular/router";
 import { Subscription } from "rxjs";
-import { EpisodeDetail } from "../../../core/interfaces/dashboard/movies/seriesDetail.interface";
-import { SaveProgressReq } from "../../../core/interfaces/dashboard/movies/saveProgressReq.interface";
+import { EpisodeDetail, SaveProgressReq } from "../../../core/interfaces/dashboard/movies/movies.interface";
 import { MediaType } from "../../../core/enums/mediaType.enum";
 import { MovieService } from "../../../core/services/dashboard/movies.service";
 import { WatchPartyService } from "../../../core/services/watchParty/watchParty.service";
-import { ReceiveSyncAction } from "../../../core/interfaces/watchParty/receiveSyncAction.interface";
+import { ReceiveSyncAction } from "../../../core/interfaces/watchParty/watchParty.interface";
 
 @Component({
   imports: [],

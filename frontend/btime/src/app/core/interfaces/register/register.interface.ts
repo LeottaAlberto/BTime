@@ -3,3 +3,7 @@ export interface RegisterRequest {
   Email: string;
   Password: string;
 }
+
+export interface RegisterResponse {
+  message: string;
+}

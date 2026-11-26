@@ -1,5 +1,5 @@
 import { Component, input, output } from "@angular/core";
-import { SeasonDetail } from "../../../core/interfaces/dashboard/movies/seriesDetail.interface";
+import { SeasonDetail } from "../../../core/interfaces/dashboard/movies/movies.interface";
 
 @Component({
   imports: [],

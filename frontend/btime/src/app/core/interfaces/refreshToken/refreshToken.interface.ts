@@ -3,3 +3,8 @@ export interface RefreshTokenRequest {
   RefreshToken: string;
   IsTvAppBTime?: boolean;
 }
+
+export interface RefreshTokenResponse {
+  JwtToken: string;
+  RefreshToken: string;
+}
