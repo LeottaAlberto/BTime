@@ -13,35 +13,25 @@ public partial class AppDbContext : DbContext
     public AppDbContext(DbContextOptions<AppDbContext> options): base(options){}
 
     public virtual DbSet<File> Files { get; set; }
-
     public virtual DbSet<Folder> Folders { get; set; }
-
     public virtual DbSet<ImagesD> ImagesDs { get; set; }
-
     public virtual DbSet<ImagesM> ImagesMs { get; set; }
-
     public virtual DbSet<MenuD> MenuDs { get; set; }
-
     public virtual DbSet<MenuM> MenuMs { get; set; }
-
     public virtual DbSet<MoviesD> MoviesDs { get; set; }
-
     public virtual DbSet<MoviesM> MoviesMs { get; set; }
-
     public virtual DbSet<Photo> Photos { get; set; }
-
     public virtual DbSet<Role> Roles { get; set; }
-
     public virtual DbSet<TagsD> TagsDs { get; set; }
-
     public virtual DbSet<TagsM> TagsMs { get; set; }
-
     public virtual DbSet<Users> Users { get; set; }
     public virtual DbSet<UserDeviceActive> UserDeviceActive { get; set; }
     public virtual DbSet<SeriesM> SeriesMs { get; set; }
     public virtual DbSet<SeasonsM> SeasonsMs { get; set; }
     public virtual DbSet<EpisodesM> EpisodesMs { get; set; }
     public virtual DbSet<EpisodesD> EpisodesDs { get; set; }
+    public virtual DbSet<Friendship> Friendships { get; set; }
+    public virtual DbSet<Notification> Notifications { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -416,6 +406,34 @@ public partial class AppDbContext : DbContext
                 .HasForeignKey(d => d.RUserId)
                 .OnDelete(DeleteBehavior.ClientSetNull)
                 .HasConstraintName("EpisodesD_R_UserId_fkey");
+        });
+
+        modelBuilder.Entity<Friendship>(entity =>
+        {
+            entity.ToTable("Friendships");
+            
+            entity.HasKey(f => f.Id).HasName("Friendship_pkey");
+
+            entity.Property(f => f.Id).ValueGeneratedNever();
+
+            entity.HasIndex(f => new { f.RequesterId, f.ReceiverId }).IsUnique();
+
+            entity.HasOne(f => f.Requester).WithMany(u => u.SentFriendRequests).HasForeignKey(f => f.RequesterId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(f => f.Receiver).WithMany(u => u.ReceivedFriendRequests).HasForeignKey(f => f.ReceiverId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Notification>(entity =>
+        {
+            entity.ToTable("Notifications");
+
+            entity.HasKey(n => n.Id).HasName("Notification_pkey");
+
+            entity.Property(n => n.Id).ValueGeneratedNever();
+
+            entity.HasIndex(n => new { n.ReceiverId, n.IsRead });
+
+            entity.HasOne(n => n.Receiver).WithMany(u => u.Notifications).HasForeignKey(n => n.ReceiverId).OnDelete(DeleteBehavior.Cascade);
+            entity.HasOne(n => n.Requester).WithMany().HasForeignKey(n => n.RequesterId).OnDelete(DeleteBehavior.SetNull);
         });
 
         OnModelCreatingPartial(modelBuilder);
