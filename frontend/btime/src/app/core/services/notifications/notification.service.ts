@@ -4,7 +4,7 @@ import * as signalR from "@microsoft/signalr";
 import { AuthService } from "../../auth/auth.service";
 import { AlertService } from "../alertMessage/alert.service";
 import { NotificationItem, NotificationsSummary } from "../../interfaces/notifications/notification.interface";
-import { Observable, tap } from "rxjs";
+import { Observable, Subject, tap } from "rxjs";
 import { environment } from "../../../../environments/environment";
 
 @Injectable({ providedIn: "root" })
@@ -15,7 +15,9 @@ export class NotificationService {
 
   private hubConnection?: signalR.HubConnection;
   private baseUrl = `${environment.apiUrl}/notifications`;
+  private notificationReceivedSubject = new Subject<NotificationItem>();
 
+  public notificationReceived$ = this.notificationReceivedSubject.asObservable();
   public notifications: WritableSignal<NotificationItem[]> = signal([]);
   public unreadCount: WritableSignal<number> = signal(0);
 
@@ -52,30 +54,31 @@ export class NotificationService {
 
   // NotificationHub Connection
   public async connectHub(): Promise<void> {
-    if (this.hubConnection?.state === signalR.HubConnectionState.Connected)
-      return;
+    if (this.hubConnection?.state === signalR.HubConnectionState.Connected) return;
 
     const hubUrl = environment.apiUrl.replace(/\/api\/?$/, "") + "/hubs/notifications";
 
     this.hubConnection = new signalR.HubConnectionBuilder()
       .withUrl(hubUrl, {
-        accessTokenFactory: () => this.auth.currentUser()?.token ?? ""
+        accessTokenFactory: () => this.auth.currentUser()?.token ?? "",
       })
       .withAutomaticReconnect()
       .build();
 
     // Event: when a new notification is received
     this.hubConnection.on("ReceiveNotification", (item: NotificationItem) => {
-      this.notifications.update(l => [item, ...l]); // add new item
+      this.notifications.update((l) => [item, ...l]); // add new item
 
-      this.unreadCount.update(c => c + 1); // update count
+      this.unreadCount.update((c) => c + 1); // update count
+
+      this.notificationReceivedSubject.next(item); // emit event
 
       // Show Alert
       this.alertS.show({
         title: "New Notification",
-        message: item.message
-      })
-    })
+        message: item.message,
+      });
+    });
 
     // Start Connection
     await this.hubConnection.start();
