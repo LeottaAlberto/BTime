@@ -1,0 +1,122 @@
+<div class="flex flex-col gap-8 items-center w-full h-full">
+  <!-- Title -->
+  <div class="flex flex-col gap-2 w-full max-w-2xl">
+    <h1 class="text-4xl font-bold">Friends</h1>
+    <p class="text-white/40">Search users, manage requests, and connect with your friends</p>
+  </div>
+
+  <!-- Search -->
+  <div class="flex flex-col gap-4 w-full max-w-2xl mt-4 max-h-8/12">
+    <g-search-input class="flex-1 min-w-48 lg:w-full" (searchChange)="onSearchChange($event)" />
+
+    @if (searchResults().length > 0) {
+      <div
+        class="flex flex-col w-full bg-neutral-900/90 border border-neutral-700/60 p-2.5 sm:p-3.5 px-4 sm:px-5 rounded-lg cursor-pointer transition-all max-h-8/12 overflow-y-auto focus:outline-none focus:ring-1 focus:ring-purple-400 focus:border-purple-400 focus-within:ring-4 focus-within:ring-purple-400 focus-within:border-purple-400">
+        @for (req of searchResults(); track req.userId) {
+          <div
+            [class.border-b]="!$last"
+            class="p-4 border-white/40 w-full flex flex-row justify-between items-center">
+            <div class="flex flex-row gap-3 items-center">
+              @if (getAvatarUrl(req.avatarUrl); as avatar) {
+                <img
+                  [src]="avatar"
+                  alt="User avatar"
+                  class="w-10 h-10 rounded-full object-cover shrink-0 ring-1 ring-neutral-700" />
+              } @else {
+                <div class="w-10 h-10 rounded-full bg-neutral-800 border border-neutral-700 flex items-center justify-center shrink-0">
+                  <i class="pi pi-user text-neutral-400 text-sm"></i>
+                </div>
+              }
+              <p>{{ req.username }}</p>
+            </div>
+            @switch (req.relationshipStatus) {
+              @case ("None") {
+                <g-button
+                  [direction]="ButtonPosition.Right"
+                  (btnClick)="sendRequest(req.userId)"
+                  icon="send"
+                  label="Add"
+                  variant="secondary" />
+              }
+              @case ("PendingSent") {
+                <span class="px-3 py-1 rounded-full text-xs font-medium bg-neutral-800 text-neutral-400 border border-neutral-700">
+                  Request Sent
+                </span>
+              }
+              @case ("PendingReceived") {
+                <span class="px-3 py-1 rounded-full text-xs font-medium bg-purple-500/15 text-purple-300 border border-purple-500/25">
+                  Pending
+                </span>
+              }
+              @case ("Friend") {
+                <span class="px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+                  Friend
+                </span>
+              }
+            }
+          </div>
+        }
+      </div>
+    }
+    @if (searchResults().length == 0) {
+      <p class="text-white/40">Type a username in the search bar to find friends!</p>
+    }
+  </div>
+
+  <!-- Pending Requests -->
+  @if (pendingRequests().length > 0) {
+    <div class="flex flex-col gap-2 w-full max-w-2xl mt-4">
+      <h1 class="text-4xl font-bold">Pending Requests ({{ pendingRequests().length }})</h1>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-96 overflow-y-auto pr-1">
+        @for (p of pendingRequests(); track p.friendshipId) {
+          <div class="p-4 border-b border-white/40 flex flex-row justify-between items-center">
+            <div class="flex flex-row gap-3 items-center">
+              @if (getAvatarUrl(p.reqAvatarUrl); as avatar) {
+                <img
+                  [src]="avatar"
+                  alt="User avatar"
+                  class="w-10 h-10 rounded-full object-cover shrink-0 ring-1 ring-neutral-700" />
+              } @else {
+                <div class="w-10 h-10 rounded-full bg-neutral-800 border border-neutral-700 flex items-center justify-center shrink-0">
+                  <i class="pi pi-user text-neutral-400 text-sm"></i>
+                </div>
+              }
+              <p>{{ p.reqUsername }}</p>
+            </div>
+            <g-button (btnClick)="respondToRequest(p.friendshipId, true)" icon="check" variant="secondary" class="mr-2" />
+            <g-button (btnClick)="respondToRequest(p.friendshipId, false)" icon="times" variant="secondary" class="mr-2" />
+          </div>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Friends -->
+  @if (friends().length > 0) {
+    <div class="flex flex-col gap-2 w-full max-w-2xl mt-4">
+      <h1 class="text-4xl font-bold">Friends ({{ friends().length }})</h1>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-96 overflow-y-auto pr-1">
+        @for (f of friends(); track f.friendshipId) {
+          <div class="p-4 border-b border-white/40 flex flex-row justify-between items-center">
+            <div class="flex flex-row gap-3 items-center">
+              @if (getAvatarUrl(f.avatarUrl); as avatar) {
+                <img
+                  [src]="avatar"
+                  alt="User avatar"
+                  class="w-10 h-10 rounded-full object-cover shrink-0 ring-1 ring-neutral-700" />
+              } @else {
+                <div class="w-10 h-10 rounded-full bg-neutral-800 border border-neutral-700 flex items-center justify-center shrink-0">
+                  <i class="pi pi-user text-neutral-400 text-sm"></i>
+                </div>
+              }
+              <p>{{ f.username }}</p>
+            </div>
+          </div>
+        } @empty {
+          <p>No friends found.</p>
+        }
+      </div>
+    </div>
+  }
+</div>
+
