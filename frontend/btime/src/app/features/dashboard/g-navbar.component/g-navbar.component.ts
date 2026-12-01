@@ -41,6 +41,7 @@ export class GNavbarComponent implements OnInit {
   ngOnInit(): void {
     const items = [
       { icon: "home", label: "Home" },
+      { icon: "users", label: "Friends" },
       ...(this.auth.isAdmin() ? [{ icon: "shield", label: "Admin" }] : []),
       { icon: "cog", label: "Settings" },
       { icon: "trash", label: "Trash" },
@@ -49,6 +50,7 @@ export class GNavbarComponent implements OnInit {
     this.navItems.set(items);
     if (this.router.url.includes("/admin")) this.selectedLabel.set("Admin");
     else if (this.router.url.includes("/profile")) this.selectedLabel.set("Settings");
+    else if (this.router.url.includes("/friends")) this.selectedLabel.set("Friends");
     else this.selectedLabel.set("Home");
 
     if (this.auth.currentUser()) {
@@ -58,13 +60,14 @@ export class GNavbarComponent implements OnInit {
 
   public onSelectNavItem(label: string): void {
     this.selectedLabel.set(label);
-    if (label === "Home") {
+    if (label === "Home")
       this.router.navigate(["/dashboard"]);
-    } else if (label === "Admin") {
+    else if (label === "Admin")
       this.router.navigate(["/dashboard/admin"]);
-    } else if (label === "Settings") {
+    else if (label === "Settings")
       this.router.navigate(["/dashboard/profile"]);
-    }
+    else if (label === "Friends")
+      this.router.navigate(["/dashboard/friends"]);
   }
 
   public logout(): void {
