@@ -1,4 +1,5 @@
 import { Component, input, output } from "@angular/core";
+import { ButtonPosition } from "../../../core/enums/button/button-position.enum";
 
 @Component({
   imports: [],
@@ -7,14 +8,15 @@ import { Component, input, output } from "@angular/core";
   templateUrl: "./g-button.component.html",
 })
 export class GButtonComponent {
-  public label = input<string>("Button");
+  public label = input<string>("");
   public type = input<"button" | "submit" | "reset">("button");
   public variant = input<"primary" | "secondary" | "outline">("primary");
   public icon = input<string | null>(null);
   public disabled = input<boolean>(false);
   public loading = input<boolean>(false);
-  public fullWidth = input<boolean>(true);
+  public fullWidth = input<boolean>(false);
   public customClass = input<string>("");
+  public direction = input<ButtonPosition>(ButtonPosition.Center);
 
   public btnClick = output<MouseEvent>();
 
