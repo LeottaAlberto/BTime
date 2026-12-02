@@ -4,10 +4,11 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { EpisodeDetail } from "../../../core/interfaces/dashboard/movies/movies.interface";
 import { environment } from "../../../../environments/environment";
 import { GCustomPlayerComponent } from "../g-custom-player.component/g-custom-player.component";
-import { Location } from "@angular/common";
 import { WatchPartyService } from "../../../core/services/watchParty/watchParty.service";
 import { MediaType } from "../../../core/enums/mediaType.enum";
 import { Subscription } from "rxjs";
+import { AlertService } from "../../../core/services/alertMessage/alert.service";
+import { StatusType } from "../../../core/enums/statusType.enum";
 
 @Component({
   imports: [GCustomPlayerComponent],
@@ -19,7 +20,7 @@ export class GWatchPlayerComponent implements OnInit, OnDestroy {
   public readonly id = input<string>();
   private route = inject(ActivatedRoute);
   private router = inject(Router);
-  private location = inject(Location);
+  private alertS = inject(AlertService);
   public movS = inject(MovieService);
   public partyS = inject(WatchPartyService);
   public videoUrl: WritableSignal<string> = signal("");
@@ -32,7 +33,21 @@ export class GWatchPlayerComponent implements OnInit, OnDestroy {
   private routeSub?: Subscription;
   private mediaChangedSub?: Subscription;
 
+  private querySub?: Subscription;
+
   public ngOnInit(): void {
+    this.querySub = this.route.queryParamMap.subscribe(async (r) => {
+      const roomCode = r.get("room");
+
+      if (
+        !roomCode ||
+        (this.partyS.room()?.roomCode ?? "").toUpperCase() === roomCode.toUpperCase()
+      )
+        return;
+
+      await this.tryJoinInvitedRoom(roomCode);
+    });
+
     // Ascolta i cambi di episodio sulla stessa rotta (/watch/:id -> /watch/:nextId)
     this.routeSub = this.route.paramMap.subscribe((params) => {
       const targetId = params.get("id") || this.id() || "";
@@ -73,7 +88,13 @@ export class GWatchPlayerComponent implements OnInit, OnDestroy {
     if (stateEp && typeof stateEp === "object" && typeof stateEp.id === "string") {
       if (targetId && stateEp.id.toLowerCase() === targetId.toLowerCase()) {
         this.setEpisodeData(stateEp as EpisodeDetail);
-        if (!activeRoom && stateTime === undefined && !stateEp.isCompleted && stateEp.stoppedAtSeconds && stateEp.stoppedAtSeconds > 0) {
+        if (
+          !activeRoom &&
+          stateTime === undefined &&
+          !stateEp.isCompleted &&
+          stateEp.stoppedAtSeconds &&
+          stateEp.stoppedAtSeconds > 0
+        ) {
           this.initialTime.set(stateEp.stoppedAtSeconds);
         }
         this.isLoading.set(false);
@@ -91,7 +112,13 @@ export class GWatchPlayerComponent implements OnInit, OnDestroy {
       request$.subscribe({
         next: (ep) => {
           this.setEpisodeData(ep);
-          if (!this.partyS.room() && this.initialTime() === 0 && !ep.isCompleted && ep.stoppedAtSeconds && ep.stoppedAtSeconds > 0) {
+          if (
+            !this.partyS.room() &&
+            this.initialTime() === 0 &&
+            !ep.isCompleted &&
+            ep.stoppedAtSeconds &&
+            ep.stoppedAtSeconds > 0
+          ) {
             this.initialTime.set(ep.stoppedAtSeconds);
           }
           this.isLoading.set(false);
@@ -109,6 +136,9 @@ export class GWatchPlayerComponent implements OnInit, OnDestroy {
   public ngOnDestroy(): void {
     this.routeSub?.unsubscribe();
     this.mediaChangedSub?.unsubscribe();
+
+    this.querySub?.unsubscribe();
+
     // Esce dal Party solo se stiamo davvero lasciando il player (non cambiando episodio)
     if (this.partyS.room() && !this.router.url.includes("/watch")) {
       this.partyS.leaveParty();
@@ -151,5 +181,33 @@ export class GWatchPlayerComponent implements OnInit, OnDestroy {
     } else {
       this.router.navigate(["/dashboard/movies"]);
     }
+  }
+
+  private async tryJoinInvitedRoom(roomCode: string) {
+    this.movS.getWatchPartyStatus(roomCode).subscribe(async (s) => {
+      if (!s.isActive) {
+        this.alertS.show({
+          title: "Watch Party",
+          message: s.message ?? "Watch party has ended",
+          status: StatusType.Bad,
+        });
+        return;
+      }
+
+      await this.partyS.joinParty(roomCode);
+
+      const joinedRoom = this.partyS.room();
+
+      if (!joinedRoom) return;
+
+      this.initialTime.set(joinedRoom.currentTimeSeconds);
+
+      if (
+        joinedRoom.mediaType !== this.mediaType() ||
+        joinedRoom.mediaId.toLowerCase() !== this.episode()?.id?.toLowerCase()
+      ) {
+        this.loadMedia(joinedRoom.mediaId);
+      }
+    });
   }
 }

@@ -615,7 +615,11 @@ namespace BTime.Api.Controllers.Dashboard
             if (room is null)
                 return NotFound(new { message = "Watch party room not found or has ended." });
 
-            if (!room.Participants.Any(p => p.UserId == currId.ToString()))
+            // Only host and participants with control permissions can invite friends
+            var sender = room.Participants.FirstOrDefault(p => p.UserId == currId.ToString());
+            
+            // Check if the sender is either the host or has control permissions
+            if (sender is null || (!sender.IsHost && !sender.CanControl))
                 return Forbid();
 
             var isFriend = await _db.Friendships
@@ -631,7 +635,7 @@ namespace BTime.Api.Controllers.Dashboard
                 ReceiverId = friendUserId,
                 RequesterId = currId,
                 Type = NotificationType.WatchPartyInvite,
-                Message = $"{User.FindFirstValue(ClaimTypes.Name) ?? "A friend"} invited you to join a Watch Party.",
+                Message = $"{User.FindFirstValue(ClaimTypes.Name) ?? "A friend"} invited you to join a Party.",
                 Url = $"/dashboard/movies/watch/{room.MediaId}?room={room.RoomCode}",
                 CreatedAt = DateTime.UtcNow
             };

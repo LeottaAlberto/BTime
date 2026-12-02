@@ -207,19 +207,12 @@ app.MapHub<NotificationHub>("/hubs/notifications");
 
 app.MapHub<WatchPartyHub>("/hubs/watch-party");
 
-// Assicura in modo idempotente la colonna AvatarUrl sulla tabella Users
+// Applica in modo sicuro e transazionale eventuali script SQL non ancora eseguiti in Data/Scripts/
 using (var scope = app.Services.CreateScope())
 {
-    try
-    {
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        await db.Database.ExecuteSqlRawAsync(
-            """ALTER TABLE "Users" ADD COLUMN IF NOT EXISTS "AvatarUrl" character varying(500);""");
-    }
-    catch
-    {
-        // Ignora se il DB non è raggiungibile all'avvio o gestito tramite migrazioni
-    }
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    await DbMigrationRunner.ApplyMigrationsAsync(db, logger);
 }
 
 app.Run();

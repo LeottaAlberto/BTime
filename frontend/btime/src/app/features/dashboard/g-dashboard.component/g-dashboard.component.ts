@@ -1,20 +1,28 @@
-import { AfterViewInit, Component, HostListener, inject, OnDestroy } from "@angular/core";
+import { AfterViewInit, Component, HostListener, inject, OnDestroy, OnInit } from "@angular/core";
 import { GNavbarComponent } from "../g-navbar.component/g-navbar.component";
 import { NavigationEnd, Router, RouterOutlet } from "@angular/router";
 import { filter, Subscription } from "rxjs";
+import { NotificationService } from "../../../core/services/notifications/notification.service";
+import { GNotificationBellComponent } from "../g-notification-bell.component/g-notification-bell.component";
 
 @Component({
-  imports: [GNavbarComponent, RouterOutlet],
+  imports: [GNavbarComponent, RouterOutlet, GNotificationBellComponent],
   selector: "g-dashboard",
   styleUrl: "./g-dashboard.component.css",
   templateUrl: "./g-dashboard.component.html",
 })
-export class GDashboardComponent implements AfterViewInit, OnDestroy {
+export class GDashboardComponent implements AfterViewInit, OnInit, OnDestroy {
+  private notifService = inject(NotificationService);
   private router = inject(Router);
   private routerSub?: Subscription;
   private mutationObserver?: MutationObserver;
   private lastMainFocused: HTMLElement | null = null;
   private pendingAutoFocus = false;
+
+  public ngOnInit(): void {
+    this.notifService.getNotifications().subscribe();
+    this.notifService.connectHub();
+  }
 
   public ngAfterViewInit(): void {
     // Ad ogni cambio rotta (es. ingresso in Movies, Dettagli Serie o Player), prepara l'auto-focus nel Main
@@ -46,6 +54,7 @@ export class GDashboardComponent implements AfterViewInit, OnDestroy {
   public ngOnDestroy(): void {
     this.routerSub?.unsubscribe();
     this.mutationObserver?.disconnect();
+    this.notifService.disconnectHub();
   }
 
   private getFocusable(container: HTMLElement): HTMLElement[] {

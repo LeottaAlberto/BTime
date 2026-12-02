@@ -32,7 +32,9 @@ export const routes: Routes = [
       {
         path: "cloud",
         loadComponent: () =>
-          import("./features/cloud/g-cloud.component/g-cloud.component").then((c) => c.GCloudComponent),
+          import("./features/cloud/g-cloud.component/g-cloud.component").then(
+            (c) => c.GCloudComponent,
+          ),
       },
       {
         path: "photos",
@@ -73,13 +75,22 @@ export const routes: Routes = [
         path: "admin",
         canActivate: [adminGuard],
         loadComponent: () =>
-          import("./features/admin/g-admin.component/g-admin.component").then((c) => c.GAdminComponent),
+          import("./features/admin/g-admin.component/g-admin.component").then(
+            (c) => c.GAdminComponent,
+          ),
       },
       {
         path: "profile",
         loadComponent: () =>
           import("./features/user/g-user-profile.component/g-user-profile.component").then(
             (c) => c.GUserProfileComponent,
+          ),
+      },
+      {
+        path: "friends",
+        loadComponent: () =>
+          import("./features/friends/g-friends.component/g-friends.component").then(
+            (c) => c.GFriendsComponent,
           ),
       },
     ],
