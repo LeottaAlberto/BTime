@@ -15,7 +15,7 @@ export class GButtonComponent {
   public disabled = input<boolean>(false);
   public loading = input<boolean>(false);
   public fullWidth = input<boolean>(false);
-  public customClass = input<string>("");
+  public internalClass = input<string>("");
   public direction = input<ButtonPosition>(ButtonPosition.Center);
 
   public btnClick = output<MouseEvent>();
