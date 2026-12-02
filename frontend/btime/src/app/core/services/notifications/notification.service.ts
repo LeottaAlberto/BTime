@@ -77,6 +77,7 @@ export class NotificationService {
       this.alertS.show({
         title: "New Notification",
         message: item.message,
+        url: item.destinationUrl
       });
     });
 
