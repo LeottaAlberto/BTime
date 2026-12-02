@@ -17,6 +17,7 @@ export class AlertService {
   public message: WritableSignal<string> = signal("");
   public duration: WritableSignal<number> = signal(this.STANDARD_DURATION);
   public statusColor: WritableSignal<string> = signal("");
+  public url: WritableSignal<string | null> = signal("");
 
   private timeoutId?: any;
 
@@ -31,6 +32,7 @@ export class AlertService {
     this.title.set(opt.title);
     this.message.set(opt.message);
     this.isVisible.set(true);
+    this.url.set(opt.url ?? "");
 
     this.timeoutId = setTimeout(() => {
       this.close();
@@ -39,6 +41,7 @@ export class AlertService {
 
   public close(): void {
     this.isVisible.set(false);
+    this.url.set(null);
 
     if (this.timeoutId) {
       clearTimeout(this.timeoutId);
