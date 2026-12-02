@@ -103,7 +103,7 @@ public class FriendsController(AppDbContext _db, IHubContext<NotificationHub> hu
                 return BadRequest(new { message = "You are already friends with this user." });
 
             if(fr.Status == Enums.FriendshipStatus.Pending)
-{
+            {
                 if (fr.RequesterId == currId)
                     return BadRequest(new { message = "Friend request already sent." });
                 else
@@ -221,7 +221,6 @@ public class FriendsController(AppDbContext _db, IHubContext<NotificationHub> hu
     [HttpGet("requests/pending")]
     public async Task<IActionResult> GetRequestPending()
     {
-
         var userId = GetCurrentUserId();
 
         if (userId is null)
