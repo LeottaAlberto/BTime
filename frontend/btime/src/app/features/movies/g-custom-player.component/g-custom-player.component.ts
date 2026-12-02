@@ -6,9 +6,15 @@ import { MediaType } from "../../../core/enums/mediaType.enum";
 import { MovieService } from "../../../core/services/dashboard/movies.service";
 import { WatchPartyService } from "../../../core/services/watchParty/watchParty.service";
 import { ReceiveSyncAction } from "../../../core/interfaces/watchParty/watchParty.interface";
+import { FriendService } from "../../../core/services/friends/friends.service";
+import { AlertService } from "../../../core/services/alertMessage/alert.service";
+import { Friend } from "../../../core/interfaces/friends/friends.interface";
+import { StatusType } from "../../../core/enums/statusType.enum";
+import { GButtonComponent } from "../../shared/g-button.component/g-button.component";
+import { ButtonPosition } from "../../../core/enums/button/button-position.enum";
 
 @Component({
-  imports: [],
+  imports: [GButtonComponent],
   selector: "g-custom-player",
   styleUrl: "./g-custom-player.component.css",
   templateUrl: "./g-custom-player.component.html",
@@ -21,8 +27,13 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
   public partyBtn = viewChild<ElementRef<HTMLButtonElement>>("partyBtn");
 
   private readonly skipSeconds = 15;
+
+  public readonly buttonPosition = ButtonPosition;
+
   private movS = inject(MovieService);
   private router = inject(Router);
+  private friendS = inject(FriendService);
+  private alertS = inject(AlertService);
   public partyS = inject(WatchPartyService);
 
   public episode = input<EpisodeDetail | null>(null);
@@ -39,6 +50,17 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
   public isDragging = signal<boolean>(false);
   public partyNotice = signal<string | null>("");
   public partyNoticeIcon = signal<string | null>("");
+
+  // Friends
+  private friends: WritableSignal<Friend[]> = signal([]);
+  public invitableFriends = computed(() => {
+    const p = this.partyS.room()?.participants ?? [];
+
+    return this.friends().filter(
+      (f) => !p.some((p) => p.userId.toLowerCase() === f.userId.toLowerCase()),
+    );
+  });
+  public invitedFriendIds: WritableSignal<Set<string>> = signal(new Set());
 
   private isRemoteSync = false;
   private syncSub?: Subscription;
@@ -160,6 +182,59 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
 
   public async copyOnBoard(): Promise<void> {
     await navigator.clipboard.writeText(this.partyS.room()?.roomCode ?? "");
+  }
+
+  public onLeaveParty() {
+    this.partyS.leaveParty();
+    this.showPartyPanel.set(false);
+    this.invitedFriendIds.set(new Set());
+  }
+
+  // ==========================================================
+  // FRIENDS MANAGEMENT
+  // ==========================================================
+
+  private loadFriends(): void {
+    if (!this.partyS.isHost() && !this.partyS.canControl())
+      return;
+
+    this.friendS.getFriends().subscribe(res => {
+      if (this.partyS.isHost() || this.partyS.canControl())
+        this.friends.set(res);
+    });
+  }
+
+  public togglePartyPanel() {
+    this.showPartyPanel.set(!this.showPartyPanel());
+
+    if (this.showPartyPanel())
+      this.loadFriends();
+  }
+
+  public inviteFriend(friendUserId: string): void {
+    const roomCode = this.partyS.room()?.roomCode;
+    if (!roomCode) return;
+
+    this.movS.inviteFriendToWatchParty(roomCode, friendUserId).subscribe({
+      next: () => {
+        this.alertS.show({
+          title: "Invitation Sent",
+          message: "Your friend has been invited to the watch party.",
+          status: StatusType.Good,
+        });
+        const updatedSet = new Set(this.invitedFriendIds());
+        updatedSet.add(friendUserId);
+        this.invitedFriendIds.set(updatedSet);
+      },
+      error: (err) => {
+        console.error("Error inviting friend:", err);
+        this.alertS.show({
+          title: "Invitation Failed",
+          message: "There was an error sending the invitation. Please try again.",
+          status: StatusType.Bad,
+        });
+      },
+    });
   }
 
   // ==========================================================
@@ -474,6 +549,7 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
     await this.partyS.sendSyncAction("seek", this.currentTime(), this.isPlaying());
     this.showPartyPanel.set(true);
     this.onUserActivity();
+    this.loadFriends();
   }
 
   public async goToNextEpisode(): Promise<void> {
