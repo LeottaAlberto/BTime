@@ -1,5 +1,55 @@
 # Changelog
 
+## [1.10.0](https://github.com/LeottaAlberto/BTime/compare/v1.9.2...v1.10.0) (2026-12-02)
+
+
+### Features
+
+* add "Friends" navigation item and update routing in GNavbarComponent ([2171fa4](https://github.com/LeottaAlberto/BTime/commit/2171fa44951740488708cd238dd9bf1fea008a8e))
+* add ButtonPosition enum for button alignment options ([ef35ed0](https://github.com/LeottaAlberto/BTime/commit/ef35ed028a9f870c4a7d420f7a404109ffaeb1c7))
+* add friend-related interfaces for user management and requests ([7b3e6ba](https://github.com/LeottaAlberto/BTime/commit/7b3e6ba113baa6c1492eddddbc12918a07dee5d8))
+* add Friendship and Notification entities with configurations in AppDbContext ([7efa59c](https://github.com/LeottaAlberto/BTime/commit/7efa59c5be6f88128fe6d04739e0d75e782bb1b3))
+* add functionality to join invited watch party rooms and handle alerts ([b3e9f94](https://github.com/LeottaAlberto/BTime/commit/b3e9f9490d91434bc63d1f3e329de7d9f9b02f28))
+* add GFriendsComponent for managing friends, search functionality, and notifications ([b25a489](https://github.com/LeottaAlberto/BTime/commit/b25a4896cd4931c5cabcefb56a9b0f427a519339))
+* add methods to get watch party status and invite friends to watch party ([06bba88](https://github.com/LeottaAlberto/BTime/commit/06bba8851bb8231ddffa254a46191a91cf5b555d))
+* add notification bell component to dashboard ([c87d943](https://github.com/LeottaAlberto/BTime/commit/c87d943ece22375d2c39c33dd254b90036c236ba))
+* add NotificationItem and NotificationsSummary interfaces for notification management ([21f47c7](https://github.com/LeottaAlberto/BTime/commit/21f47c75ddfe449d648846f4fe2537cd3e5e1569))
+* add Notifications feature with controller, models, DTOs, and hub for managing user notifications ([1176ba1](https://github.com/LeottaAlberto/BTime/commit/1176ba1d2b72dae9f5b5afc630e472d1a3202f1d))
+* add optional url property to AlertOptions interface ([02cf6d3](https://github.com/LeottaAlberto/BTime/commit/02cf6d30e9bfe6f2dce853df9e9cf539e36072b1))
+* add RespondFriendRequestReq class for handling friend request responses ([069b936](https://github.com/LeottaAlberto/BTime/commit/069b9365c510293e3271c9f4404055d7a11677e7))
+* add route for friends component in app.routes.ts ([6f2f0ad](https://github.com/LeottaAlberto/BTime/commit/6f2f0adcc449c28023d48007ba38376caaf06007))
+* add SQL migration scripts for avatarUrl, friendships and notifications ([44e9ffc](https://github.com/LeottaAlberto/BTime/commit/44e9ffc7fcd00b1cca2de15d813b3595b6d705d2))
+* add SQL script content inclusion for output and publish directories ([022ce04](https://github.com/LeottaAlberto/BTime/commit/022ce04bca0bd3b0d5b69d1b65cfc4343bece0ae))
+* add url property to AlertService for optional alert links ([abf0d4f](https://github.com/LeottaAlberto/BTime/commit/abf0d4f89abaf315ecd6679a2dd05be78fdd6067))
+* add UserSearchResultDto for representing user search results in friend management ([62d48ed](https://github.com/LeottaAlberto/BTime/commit/62d48ed4b3e87b508acaca4ccc77c8f6ee906b45))
+* consolidate movie-related interfaces into a single file and remove obsolete ones ([94a2e51](https://github.com/LeottaAlberto/BTime/commit/94a2e517212409c510de9ddc792829903502735d))
+* enhance GSearchInputComponent with dynamic placeholder and input handling ([39d2d7d](https://github.com/LeottaAlberto/BTime/commit/39d2d7d864b1e4006ac21d909311ebc50933beb5))
+* enhance MovieController with watch party invitation and status retrieval features ([a1dd348](https://github.com/LeottaAlberto/BTime/commit/a1dd348b2e8e42ca424580a4d6cbe408655b15a7))
+* enhance NotificationService to emit notification events and update unread count ([6a51f1b](https://github.com/LeottaAlberto/BTime/commit/6a51f1b3b24b9159cccc697b722e9b30afae6a4c))
+* implement DbMigrationRunner to manage database migrations and track applied scripts ([03e2d3b](https://github.com/LeottaAlberto/BTime/commit/03e2d3b13f2d2c5286af5ecd4080ab9b3558537e))
+* implement FriendsController and related models for managing friend requests and relationships ([0797957](https://github.com/LeottaAlberto/BTime/commit/079795728eb1d68c8d50db7146800884dfbd3e53))
+* implement FriendService for managing friend-related operations ([1ab99a0](https://github.com/LeottaAlberto/BTime/commit/1ab99a0dc8c06c1ac821c2a6cd5eb3d1fece1d94))
+* implement GNotificationBellComponent with notification handling and dropdown functionality ([52cb1f9](https://github.com/LeottaAlberto/BTime/commit/52cb1f96653853fd29aef5223e0b9e634e2a5471))
+* implement NotificationService for managing notifications and real-time updates ([03561b3](https://github.com/LeottaAlberto/BTime/commit/03561b3a7e162b6218a71caee6bab515ecebbd05))
+* implement watch party invitation feature and manage friends list ([c28d49e](https://github.com/LeottaAlberto/BTime/commit/c28d49e69f92aa779f2a329eb7a8d5e52eab47fe))
+* include destination URL in notification alert ([23c7c5a](https://github.com/LeottaAlberto/BTime/commit/23c7c5a170e0daa87d24591251997be622e232fb))
+* integrate NotificationService in GDashboardComponent for notification handling ([d62dd6d](https://github.com/LeottaAlberto/BTime/commit/d62dd6d6867f7470902793485f98b466f9b02b57))
+* refactor import statements for login and register interfaces to streamline code structure ([8ed301d](https://github.com/LeottaAlberto/BTime/commit/8ed301d43fe74152bedd53789e7c8350a19b8d4b))
+* remove notification bell component from top navigation bar ([3df928a](https://github.com/LeottaAlberto/BTime/commit/3df928a99ee56785f7abd3a5103e3bcedab8ef4b))
+* rename customClass to internalClass in GButtonComponent for consistency ([6f6c0be](https://github.com/LeottaAlberto/BTime/commit/6f6c0be663cb0f69c6332e7114928728d731302b))
+* reposition toast notification to top and enhance click handling for closing ([b973d89](https://github.com/LeottaAlberto/BTime/commit/b973d894b2f38157e52eb12fcb6157e70d06f158))
+* update database migration logic to apply unexecuted SQL scripts securely ([031d604](https://github.com/LeottaAlberto/BTime/commit/031d604095365665a89848d5a988347c9cee5fd6))
+* update GButtonComponent to support button direction and adjust default properties ([1da99bb](https://github.com/LeottaAlberto/BTime/commit/1da99bb1aa49f593b6414cd133db0de2c80a370c))
+* update JWT token handling for SignalR hubs and map NotificationHub endpoint ([3e5d4d7](https://github.com/LeottaAlberto/BTime/commit/3e5d4d7e254eb390908c2024e2eed80d1582a08a))
+* update notification bell component layout and add click outside to close functionality ([91b15a5](https://github.com/LeottaAlberto/BTime/commit/91b15a5bc6f3fc433754350f7f541b14a3ae3415))
+* update watch party invitation logic to restrict invites to hosts and participants with control permissions ([3eb7dea](https://github.com/LeottaAlberto/BTime/commit/3eb7dea1047fdbb1c0a9c2c06579237f8faf4dac))
+
+
+### Bug Fixes
+
+* correct indentation in friend request handling and remove unnecessary blank line in GetRequestPending method ([de962a3](https://github.com/LeottaAlberto/BTime/commit/de962a3ec32bc021f4cb70de706a8983a9472035))
+* use internalClass on notification bell Read All button ([544b6cf](https://github.com/LeottaAlberto/BTime/commit/544b6cff67906bb03a8eaba64aacf4bc57c5111b))
+
 ## [1.9.2](https://github.com/LeottaAlberto/BTime/compare/v1.9.1...v1.9.2) (2026-11-17)
 
 
