@@ -3,9 +3,10 @@ import { GNavbarComponent } from "../g-navbar.component/g-navbar.component";
 import { NavigationEnd, Router, RouterOutlet } from "@angular/router";
 import { filter, Subscription } from "rxjs";
 import { NotificationService } from "../../../core/services/notifications/notification.service";
+import { GNotificationBellComponent } from "../g-notification-bell.component/g-notification-bell.component";
 
 @Component({
-  imports: [GNavbarComponent, RouterOutlet],
+  imports: [GNavbarComponent, RouterOutlet, GNotificationBellComponent],
   selector: "g-dashboard",
   styleUrl: "./g-dashboard.component.css",
   templateUrl: "./g-dashboard.component.html",
