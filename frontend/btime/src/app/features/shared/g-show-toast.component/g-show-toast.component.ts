@@ -1,6 +1,6 @@
 import { Component, inject } from "@angular/core";
 import { AlertService } from "../../../core/services/alertMessage/alert.service";
-import { StatusType } from "../../../core/enums/statusType.enum";
+import { Router } from "@angular/router";
 
 @Component({
   selector: "g-show-toast",
@@ -10,4 +10,15 @@ import { StatusType } from "../../../core/enums/statusType.enum";
 })
 export class GShowToastComponent {
   public alert = inject(AlertService);
+  public router = inject(Router);
+
+  public onToastClick(): void {
+    const targetUrl = this.alert.url();
+
+    if (!targetUrl)
+      return;
+
+    this.alert.close();
+    this.router.navigateByUrl(targetUrl);
+  }
 }
