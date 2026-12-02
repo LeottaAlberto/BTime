@@ -5,6 +5,7 @@ export interface AlertOptions {
   message: string;
   status?: StatusType;
   duration?: number;
+  url?: string | null;
 }
 
 export interface GlobalErrorOption {
