@@ -88,7 +88,21 @@ export class MovieService {
     return this.http.get<EpisodeDetail>(`${environment.apiUrl}/dashboard/movies/films/${id}`);
   }
 
+  public getWatchPartyStatus(roomCode: string): Observable<{ isActive: boolean; mediaId?: string; mediaType?: number; roomCode?: string; message?: string}> {
+    return this.http.get<{
+      isActive: boolean;
+      mediaId?: string;
+      mediaType?: number;
+      roomCode?: string;
+      message?: string;
+    }>(`${environment.apiUrl}/dashboard/movies/watch-party/${roomCode}/status`);
+  }
+
   public saveProgress(req: SaveProgressReq): Observable<any> {
     return this.http.post<any>(`${environment.apiUrl}/dashboard/movies/save-progress`, req, {context: new HttpContext().set(SKIP_LOADING, true)});
+  }
+
+  public inviteFriendToWatchParty(roomCode: string, friendUserId: string): Observable<void> {
+    return this.http.post<void>(`${environment.apiUrl}/dashboard/movies/watch-party/${roomCode}/invite/${friendUserId}`,{},);
   }
 }
