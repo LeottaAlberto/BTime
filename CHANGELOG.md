@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.0](https://github.com/LeottaAlberto/BTime/compare/v1.12.1...v1.13.0) (2026-12-03)
+
+
+### Features
+
+* add video preview functionality with timeline hover support ([9c0a96b](https://github.com/LeottaAlberto/BTime/commit/9c0a96b11aaf290cec37538e4741250a070c6c7b))
+
 ## [1.12.1](https://github.com/LeottaAlberto/BTime/compare/v1.12.0...v1.12.1) (2026-12-03)
 
 
