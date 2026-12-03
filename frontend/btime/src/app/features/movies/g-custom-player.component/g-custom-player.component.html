@@ -37,10 +37,11 @@
   <!-- Pulsante Prossimo Episodio (appare quando manca ~15% alla fine) -->
   @if (showNextEpisodeButton() && canControlPlayback()) {
     <button
+      #nextEpBtn
       type="button"
       tabindex="0"
       (click)="goToNextEpisode()"
-      class="absolute bottom-24 right-6 z-40 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm shadow-2xl border border-purple-400/50 transition-all hover:scale-105 focus:outline-none focus:ring-4 focus:ring-purple-400 cursor-pointer">
+      class="absolute bottom-24 right-6 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-semibold text-sm shadow-2xl border border-purple-400/50 transition-all hover:scale-105 focus:outline-none focus:ring-4 focus:ring-purple-400 cursor-pointer">
       <span>Prossimo episodio</span>
       @if (episode()?.nextEpisodeTitle; as nextTitle) {
         <span class="text-xs text-purple-200 max-w-40 truncate">· {{ nextTitle }}</span>
@@ -101,7 +102,7 @@
 
     <!-- Pannello Watch Party (Overlay) -->
     @if (showPartyPanel() && partyS.room(); as room) {
-      <div class="absolute top-16 right-4 z-50 w-72 max-w-[90vw] p-4 rounded-xl bg-neutral-900/95 border border-neutral-700 text-white shadow-2xl pointer-events-auto flex flex-col gap-3">
+      <div #partyPanel class="absolute top-16 right-4 z-50 w-72 max-w-[90vw] p-4 rounded-xl bg-neutral-900/95 border border-neutral-700 text-white shadow-2xl pointer-events-auto flex flex-col gap-3">
         <div class="flex items-center justify-between border-b border-neutral-800 pb-2">
           <div>
             <p class="text-[11px] uppercase tracking-wider text-neutral-400">Room Code</p>
@@ -113,7 +114,8 @@
           <button
             type="button"
             (click)="showPartyPanel.set(false)"
-            class="p-1.5 rounded-lg hover:bg-white/10 cursor-pointer text-neutral-400 hover:text-white">
+            class="p-1.5 rounded-lg hover:bg-white/10 cursor-pointer text-neutral-400 hover:text-white
+            focus:outline-none focus:ring-2 focus:ring-purple-400">
             <span class="pi pi-times text-xs"></span>
           </button>
         </div>
@@ -176,7 +178,10 @@
         <button
           type="button"
           (click)="onLeaveParty()"
-          class="w-full py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600/40 border border-red-500/30 text-red-300 text-xs font-semibold cursor-pointer">
+          class="
+            w-full py-1.5 rounded-lg bg-red-600/20 hover:bg-red-600/40 border border-red-500/30 text-red-300
+            text-xs font-semibold cursor-pointer
+            focus:outline-none focus:ring-2 focus:ring-purple-400">
           Leave Party
         </button>
       </div>
@@ -202,12 +207,13 @@
 
       <!-- Barra di Avanzamento (Timeline) -->
       <div
+        #playerTimelineBar
+        aria-label="player-timeline-bar"
         (mousedown)="isDragging.set(canControlPlayback()); seekTo($event)"
         (mousemove)="isDragging() && seekTo($event)"
         (mouseup)="isDragging.set(false)"
         (mouseleave)="isDragging.set(false)"
         [attr.tabindex]="canControlPlayback() ? 0 : -1"
-        aria-label="Barra di avanzamento"
         (keydown.arrowleft)="onSkip(false); $event.stopPropagation()"
         (keydown.arrowright)="onSkip(true); $event.stopPropagation()"
         [class.opacity-50]="!canControlPlayback()"
@@ -225,7 +231,7 @@
       </div>
 
       <!-- Pulsanti Controlli -->
-      <div class="flex flex-row justify-between items-center w-full text-white">
+      <div #playerBottomControls class="flex flex-row justify-between items-center w-full text-white">
 
         <!-- Lato Sinistro: Play, Skip, Volume -->
         <div class="flex items-center gap-2 sm:gap-4">
@@ -282,25 +288,27 @@
             </button>
 
             <!-- Slider Volume -->
-            <div class="w-0 overflow-hidden opacity-0 group-hover:w-24 group-focus-within:w-24 group-hover:opacity-100 group-focus-within:opacity-100 transition-all duration-300 ease-in-out flex items-center">
-              <div class="relative w-20 h-1.5 mx-2 bg-neutral-600 rounded-full flex items-center">
-                <div class="absolute left-0 top-0 h-full bg-purple-500 rounded-full pointer-events-none"
-                  [style.width.%]="volume() * 100">
-                </div>
-                <div class="absolute top-1/2 w-3 h-3 bg-white rounded-full shadow pointer-events-none"
-                  [style.left.%]="volume() * 100"
-                  style="transform: translate(-50%, -50%)">
-                </div>
-                <input
-                  type="range" min="0" max="1" step="0.01"
-                  [value]="volume()"
-                  (input)="onVolumeChange($event)"
-                  aria-label="Regola volume"
-                  tabindex="0"
-                  class="absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0"
-                />
-              </div>
-            </div>
+             @if (!isTv) {
+               <div class="w-0 overflow-hidden opacity-0 group-hover:w-24 group-focus-within:w-24 group-hover:opacity-100 group-focus-within:opacity-100 transition-all duration-300 ease-in-out flex items-center">
+                 <div class="relative w-20 h-1.5 mx-2 bg-neutral-600 rounded-full flex items-center">
+                   <div class="absolute left-0 top-0 h-full bg-purple-500 rounded-full pointer-events-none"
+                     [style.width.%]="volume() * 100">
+                   </div>
+                   <div class="absolute top-1/2 w-3 h-3 bg-white rounded-full shadow pointer-events-none"
+                     [style.left.%]="volume() * 100"
+                     style="transform: translate(-50%, -50%)">
+                   </div>
+                   <input
+                     type="range" min="0" max="1" step="0.01"
+                     [value]="volume()"
+                     (input)="onVolumeChange($event)"
+                     aria-label="Regola volume"
+                     tabindex="0"
+                     class="absolute inset-0 w-full h-full opacity-0 cursor-pointer m-0"
+                   />
+                 </div>
+               </div>
+             }
           </div>
 
         </div>
@@ -314,19 +322,25 @@
           </div>
 
           <!-- Tasto Schermo Intero (Fullscreen) -->
-          <button
-            type="button"
-            class="flex items-center justify-center w-11 h-11 cursor-pointer rounded-full transition-all hover:bg-white/15 focus:outline-none focus:ring-1 focus:ring-purple-500 focus:bg-white/25 focus:scale-110"
-            (click)="toggleFullscreen()"
-            tabindex="0"
-            aria-label="Schermo intero">
-            <span class="pi text-lg" [class.pi-arrow-up-right-and-arrow-down-left-from-center]="!isFullscreen()" [class.pi-arrow-down-left-and-arrow-up-right-to-center]="isFullscreen()"></span>
-          </button>
+          @if (!isTv) {
+            <button
+              type="button"
+              class="flex items-center justify-center w-11 h-11 cursor-pointer rounded-full transition-all hover:bg-white/15 focus:outline-none focus:ring-1 focus:ring-purple-500 focus:bg-white/25 focus:scale-110"
+              (click)="toggleFullscreen()"
+              tabindex="0"
+              aria-label="Schermo intero">
+              <span class="pi text-lg" [class.pi-arrow-up-right-and-arrow-down-left-from-center]="!isFullscreen()" [class.pi-arrow-down-left-and-arrow-up-right-to-center]="isFullscreen()"></span>
+            </button>
+          }
         </div>
 
       </div>
     </div>
 
   </div>
+
+  @if (isFullscreen()) {
+  <g-show-toast />
+}
 
 </div>

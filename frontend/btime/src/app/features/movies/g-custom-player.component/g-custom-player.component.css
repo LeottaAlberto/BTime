@@ -29,7 +29,7 @@ video {
 
 :fullscreen .controls-overlay,
 :-webkit-full-screen .controls-overlay {
-  z-index: 2147483647 !important;
+  z-index: 40 !important;
   transform: translate3d(0, 0, 0);
   -webkit-transform: translate3d(0, 0, 0);
 }

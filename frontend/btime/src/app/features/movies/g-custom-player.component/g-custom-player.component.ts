@@ -12,9 +12,11 @@ import { Friend } from "../../../core/interfaces/friends/friends.interface";
 import { StatusType } from "../../../core/enums/statusType.enum";
 import { GButtonComponent } from "../../shared/g-button.component/g-button.component";
 import { ButtonPosition } from "../../../core/enums/button/button-position.enum";
+import { isTvClient } from "../../../core/services/deviceInfo/parseUserAgent.service";
+import { GShowToastComponent } from "../../shared/g-show-toast.component/g-show-toast.component";
 
 @Component({
-  imports: [GButtonComponent],
+  imports: [GButtonComponent, GShowToastComponent],
   selector: "g-custom-player",
   styleUrl: "./g-custom-player.component.css",
   templateUrl: "./g-custom-player.component.html",
@@ -25,10 +27,16 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
   public playBtn = viewChild<ElementRef<HTMLButtonElement>>("playBtn");
   public backBtn = viewChild<ElementRef<HTMLButtonElement>>("backBtn");
   public partyBtn = viewChild<ElementRef<HTMLButtonElement>>("partyBtn");
+  public playerTimeline = viewChild<ElementRef<HTMLElement>>("playerTimelineBar");
+  public playerControls = viewChild<ElementRef<HTMLElement>>("playerBottomControls");
+  public partyPanel = viewChild<ElementRef<HTMLElement>>("partyPanel");
+  public nextEpBtn = viewChild<ElementRef<HTMLButtonElement>>("nextEpBtn");
 
   private readonly skipSeconds = 15;
 
   public readonly buttonPosition = ButtonPosition;
+
+  public readonly isTv = isTvClient();
 
   private movS = inject(MovieService);
   private router = inject(Router);
@@ -65,6 +73,7 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
   private isRemoteSync = false;
   private syncSub?: Subscription;
   private lastEpisodeId?: string;
+  private hasAutoFocusedNext = false;
 
   private hideTimer: any;
   private saveTimer: any;
@@ -85,9 +94,18 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
       const epId = this.episode()?.id;
       if (epId && epId !== this.lastEpisodeId) {
         this.lastEpisodeId = epId;
+        this.hasAutoFocusedNext = false;
         this.currentTime.set(0);
         this.duration.set(0);
         this.isPlaying.set(false);
+      }
+    });
+
+    effect(() => {
+      const showNext = this.showNextEpisodeButton() && this.canControlPlayback();
+      if (showNext && !this.hasAutoFocusedNext && !this.showControls() && !this.showPartyPanel()) {
+        this.hasAutoFocusedNext = true;
+        setTimeout(() => this.nextEpBtn()?.nativeElement?.focus(), 50);
       }
     });
 
@@ -163,11 +181,7 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
             : "moved the video";
 
       const icon =
-        sync.action === "play"
-          ? "play"
-          : sync.action === "pause"
-            ? "pause"
-            : "arrow-down";
+        sync.action === "play" ? "play" : sync.action === "pause" ? "pause" : "arrow-down";
 
       this.partyNotice.set(`${sync.triggeredBy} ${label}`);
       this.partyNoticeIcon.set(`pi-${icon}`);
@@ -184,6 +198,16 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
     await navigator.clipboard.writeText(this.partyS.room()?.roomCode ?? "");
   }
 
+  public enterFullscreen(): void {
+    const elem = this.playerContainer()?.nativeElement as any;
+
+    if (!elem || document.fullscreenElement || (document as any).webkitFullscreenElement) return;
+
+    if (elem.requestFullscreen) elem.requestFullscreen().catch(() => {});
+    else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+    else if (elem.msRequestFullscreen) elem.msRequestFullscreen();
+  }
+
   public onLeaveParty() {
     this.partyS.leaveParty();
     this.showPartyPanel.set(false);
@@ -195,20 +219,17 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
   // ==========================================================
 
   private loadFriends(): void {
-    if (!this.partyS.isHost() && !this.partyS.canControl())
-      return;
+    if (!this.partyS.isHost() && !this.partyS.canControl()) return;
 
-    this.friendS.getFriends().subscribe(res => {
-      if (this.partyS.isHost() || this.partyS.canControl())
-        this.friends.set(res);
+    this.friendS.getFriends().subscribe((res) => {
+      if (this.partyS.isHost() || this.partyS.canControl()) this.friends.set(res);
     });
   }
 
   public togglePartyPanel() {
     this.showPartyPanel.set(!this.showPartyPanel());
 
-    if (this.showPartyPanel())
-      this.loadFriends();
+    if (this.showPartyPanel()) this.loadFriends();
   }
 
   public inviteFriend(friendUserId: string): void {
@@ -291,12 +312,18 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
       event.preventDefault();
       event.stopPropagation();
 
-      if (this.showPartyPanel()) this.showPartyPanel.set(false);
-      else if (this.showControls()) this.showControls.set(false);
-      else if (this.isFullscreen()) this.toggleFullscreen();
+      if (this.showPartyPanel()) {
+        this.showPartyPanel.set(false);
+        this.partyBtn()?.nativeElement?.focus();
+      } else if (this.showControls()) this.showControls.set(false);
+      else if (this.isFullscreen() && !this.isTv) this.toggleFullscreen();
       else this.onBackClick.emit();
 
       return;
+    }
+
+    if (this.isTv && !this.isFullscreen()) {
+      this.enterFullscreen();
     }
 
     // 2. Tasto dedicato Play/Pausa
@@ -326,6 +353,13 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
     if (!this.showControls()) {
       event.preventDefault();
       event.stopPropagation();
+
+      const nextEpEl = this.nextEpBtn()?.nativeElement;
+      if (isSelect && nextEpEl && document.activeElement === nextEpEl) {
+        this.goToNextEpisode();
+        return;
+      }
+
       this.onUserActivity();
 
       if (isLeft) {
@@ -334,6 +368,9 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
         this.onSkip(true);
       } else if (isSelect) {
         this.togglePlay();
+      } else if (isUp && this.showNextEpisodeButton() && this.canControlPlayback() && nextEpEl) {
+        nextEpEl.focus();
+        return;
       }
 
       this.focusPlayButton();
@@ -346,6 +383,20 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
     const active = document.activeElement as HTMLElement | null;
     const isBackFocused = active === this.backBtn()?.nativeElement;
     const isPartyFocused = active === this.partyBtn()?.nativeElement;
+    const nextEpEl = this.nextEpBtn()?.nativeElement;
+    const isNextEpFocused = Boolean(nextEpEl && active === nextEpEl);
+    const timelineEl = this.playerTimeline()?.nativeElement;
+    const isTimelineFocused = active === timelineEl;
+    const bottomEl = this.playerControls()?.nativeElement;
+    const bottomButtons = bottomEl
+      ? Array.from(bottomEl.querySelectorAll<HTMLElement>("button:not([disabled])"))
+      : [];
+    const bottomIndex = active ? bottomButtons.indexOf(active) : -1;
+    const panelEl = this.partyPanel()?.nativeElement;
+    const panelButtons = panelEl
+      ? Array.from(panelEl.querySelectorAll<HTMLElement>("button:not([disabled])"))
+      : [];
+    const panelIndex = active ? panelButtons.indexOf(active) : -1;
 
     // Spostamento orizzontale nella barra superiore tra Back e Start Party
     if (isBackFocused && isRight) {
@@ -359,33 +410,131 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
       return;
     }
 
-    // Navigazione rapida Up / Down tra barra superiore (Back / Party) e inferiore (Play)
-    if (isUp) {
-      if (active && active.closest(".pointer-events-auto") && active.tagName === "BUTTON") {
-        // Se si trova sui comandi inferiori, sale verso la barra superiore
-        if (!isBackFocused && !isPartyFocused) {
-          event.preventDefault();
-          // Se il focus era verso destra (es. fullscreen), vai a partyBtn, altrimenti a backBtn
-          const activeRect = active.getBoundingClientRect();
-          if (activeRect.left > window.innerWidth / 2 && this.partyBtn()?.nativeElement) {
-            this.partyBtn()?.nativeElement?.focus();
-          } else {
-            this.backBtn()?.nativeElement?.focus();
-          }
-          return;
+    // Ingresso e navigazione interna al pannello Watch Party aperto
+    if (isPartyFocused && isDown && this.showPartyPanel() && panelButtons.length > 0) {
+      event.preventDefault();
+      panelButtons[0].focus();
+      panelButtons[0].scrollIntoView({ block: "nearest" });
+      return;
+    }
+
+    if (panelIndex !== -1) {
+      if (isDown || isRight) {
+        event.preventDefault();
+        if (panelIndex < panelButtons.length - 1) {
+          const next = panelButtons[panelIndex + 1];
+          next.focus();
+          next.scrollIntoView({ block: "nearest" });
         }
+        return;
       }
-    } else if (isDown) {
-      if (isBackFocused || isPartyFocused) {
+      if (isUp || isLeft) {
+        event.preventDefault();
+        if (panelIndex > 0) {
+          const prev = panelButtons[panelIndex - 1];
+          prev.focus();
+          prev.scrollIntoView({ block: "nearest" });
+        } else {
+          this.partyBtn()?.nativeElement?.focus();
+        }
+        return;
+      }
+    }
+
+    if (isRight && bottomIndex !== -1 && bottomIndex < bottomButtons.length - 1) {
+      event.preventDefault();
+      bottomButtons[bottomIndex + 1].focus();
+      return;
+    }
+
+    if (isLeft && bottomIndex > 0) {
+      event.preventDefault();
+      bottomButtons[bottomIndex - 1].focus();
+      return;
+    }
+
+    // Navigazione verticale a 3 piani: Piano Alto (Back/Party) <-> (Next Episode) <-> Timeline <-> Piano Basso (Bottom Controls)
+    if ((isBackFocused || isPartyFocused) && isDown) {
+      event.preventDefault();
+      if (isPartyFocused && this.showNextEpisodeButton() && this.canControlPlayback() && nextEpEl) {
+        nextEpEl.focus();
+      } else if (this.canControlPlayback() && timelineEl) {
+        timelineEl.focus();
+      } else {
+        bottomButtons[0]?.focus();
+      }
+      return;
+    }
+
+    if (isNextEpFocused) {
+      if (isUp) {
+        event.preventDefault();
+        (this.partyBtn()?.nativeElement ?? this.backBtn()?.nativeElement)?.focus();
+        return;
+      }
+      if (isDown) {
+        event.preventDefault();
+        if (timelineEl && this.canControlPlayback()) {
+          timelineEl.focus();
+        } else {
+          this.focusPlayButton();
+        }
+        return;
+      }
+      if (isLeft) {
+        event.preventDefault();
+        this.backBtn()?.nativeElement?.focus();
+        return;
+      }
+    }
+
+    if (isTimelineFocused) {
+      if (isUp) {
+        event.preventDefault();
+        if (this.showNextEpisodeButton() && this.canControlPlayback() && nextEpEl) {
+          nextEpEl.focus();
+        } else {
+          this.backBtn()?.nativeElement?.focus();
+        }
+        return;
+      }
+      if (isDown) {
         event.preventDefault();
         this.focusPlayButton();
         return;
       }
     }
 
+    if (bottomIndex !== -1 && isUp) {
+      event.preventDefault();
+      if (this.canControlPlayback() && timelineEl) {
+        timelineEl.focus();
+      } else {
+        const activeRect = active!.getBoundingClientRect();
+        if (activeRect.left > window.innerWidth / 2 && this.partyBtn()?.nativeElement) {
+          this.partyBtn()?.nativeElement?.focus();
+        } else {
+          this.backBtn()?.nativeElement?.focus();
+        }
+      }
+      return;
+    }
+
     // Se preme Select / OK su un elemento non-pulsante, aziona il Play/Pausa
     if (isSelect) {
       const active = document.activeElement as HTMLElement | null;
+
+      if (
+        (code === 23 || key === "Select") &&
+        key !== "Enter" &&
+        active &&
+        (active.tagName == "BUTTON" || active.getAttribute("role") == "button")
+      ) {
+        event.preventDefault();
+        active.click();
+        return;
+      }
+
       if (
         !active ||
         (active.tagName !== "BUTTON" &&
@@ -445,6 +594,8 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
       const time = this.videoRef()?.nativeElement.currentTime ?? this.currentTime();
       this.partyS.sendSyncAction("play", time, true);
     }
+
+    if (this.isTv && !this.isFullscreen()) this.enterFullscreen();
 
     this.isPlaying.set(true);
     // Nascondi i comandi dopo un breve intervallo quando parte
@@ -550,6 +701,7 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
     this.showPartyPanel.set(true);
     this.onUserActivity();
     this.loadFriends();
+    setTimeout(() => this.partyBtn()?.nativeElement?.focus(), 50);
   }
 
   public async goToNextEpisode(): Promise<void> {
@@ -569,17 +721,12 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
 
   public toggleFullscreen(): void {
     const elem = this.playerContainer()?.nativeElement as any;
+
     if (!elem) return;
 
-    if (!document.fullscreenElement && !(document as any).webkitFullscreenElement) {
-      if (elem.requestFullscreen) {
-        elem.requestFullscreen().catch(() => {});
-      } else if (elem.webkitRequestFullscreen) {
-        elem.webkitRequestFullscreen();
-      } else if (elem.msRequestFullscreen) {
-        elem.msRequestFullscreen();
-      }
-    } else {
+    if (!document.fullscreenElement && !(document as any).webkitFullscreenElement)
+      this.enterFullscreen();
+    else {
       if (document.exitFullscreen) {
         document.exitFullscreen().catch(() => {});
       } else if ((document as any).webkitExitFullscreen) {
