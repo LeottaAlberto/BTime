@@ -7,7 +7,7 @@
         @if (notifService.unreadCount() > 0) {
           <g-button
             class="shrink-0"
-            customClass="!py-1 !px-2.5 !text-xs whitespace-nowrap"
+            internalClass="!py-1 !px-2.5 !text-xs whitespace-nowrap"
             variant="secondary"
             label="Read All"
             (btnClick)="onMarkAllRead()" />
@@ -18,7 +18,12 @@
         @for (not of notifService.notifications(); track not.notificationId) {
           <div
             (click)="onNotificationClick(not)"
-            class="flex items-start gap-3 w-full p-2.5 rounded-lg hover:bg-neutral-800/80 cursor-pointer transition-all"
+            (keydown.enter)="onNotificationClick(not)"
+            (keydown.space)="$event.preventDefault(); onNotificationClick(not)"
+            tabindex="0"
+            role="button"
+            class="flex items-start gap-3 w-full p-2.5 rounded-lg hover:bg-neutral-800/80 cursor-pointer transition-all
+              focus:outline-none focus:ring-2 focus:ring-purple-400"
             [class.bg-neutral-800/40]="!not.isRead">
             @if (getAvatarUrl(not.avatarUrl); as avatar) {
               <img
@@ -58,6 +63,8 @@
 
   <div
     (click)="toggleDropdown()"
+    (keydown.enter)="toggleDropdown()"
+    (keydown.space)="$event.preventDefault(); toggleDropdown()"
     tabindex="0"
     role="button"
     aria-label="Notifiche"
