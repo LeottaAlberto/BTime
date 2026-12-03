@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.1](https://github.com/LeottaAlberto/BTime/compare/v1.12.0...v1.12.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* notification bell z-index, compact layout and focus ring overflow ([19a4612](https://github.com/LeottaAlberto/BTime/commit/19a461260cd95a1c158889654170ed5f6d07d62f))
+
 ## [1.12.0](https://github.com/LeottaAlberto/BTime/compare/v1.11.0...v1.12.0) (2026-12-03)
 
 
