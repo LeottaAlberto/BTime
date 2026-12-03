@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.0](https://github.com/LeottaAlberto/BTime/compare/v1.11.0...v1.12.0) (2026-12-03)
+
+
+### Features
+
+* improve fullscreen handling for TV app and enhance focus management ([3f34cfb](https://github.com/LeottaAlberto/BTime/commit/3f34cfb49774973cdb5629a765a0e4eb363aa98c))
+
 ## [1.11.0](https://github.com/LeottaAlberto/BTime/compare/v1.10.0...v1.11.0) (2026-12-03)
 
 
