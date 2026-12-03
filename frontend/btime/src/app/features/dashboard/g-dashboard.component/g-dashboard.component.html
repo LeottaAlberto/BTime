@@ -3,10 +3,10 @@
 
   <!-- Area Principale Dinamica: qui vengono caricati i moduli tramite router-outlet -->
   <main id="app-main" class="flex-1 flex flex-col p-3 sm:p-4 md:p-6 2xl:p-8 overflow-y-auto overflow-x-hidden scroll-smooth scrollbar-thumb-neutral-700 min-w-0">
-    <div class="fixed bottom-4 right-5 z-40">
+    <router-outlet />
+
+    <div class="fixed bottom-4 right-5 z-[45]">
       <g-notification-bell />
     </div>
-
-    <router-outlet />
   </main>
 </div>
