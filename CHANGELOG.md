@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.11.0](https://github.com/LeottaAlberto/BTime/compare/v1.10.0...v1.11.0) (2026-12-03)
+
+
+### Features
+
+* add fullscreen exit handling before navigation in toast component ([ac5b91a](https://github.com/LeottaAlberto/BTime/commit/ac5b91a3ff09a62d571d2fa7cb256f1364b0b0d6))
+* enhance accessibility and focus styles for toast notifications ([d64e126](https://github.com/LeottaAlberto/BTime/commit/d64e1268d1d4ad1f876c762877e0e3dcc27c0338))
+* enhance keyboard accessibility by preventing default space key behavior on interactive elements ([6d099c8](https://github.com/LeottaAlberto/BTime/commit/6d099c8f797dc6594611ac1c7ce5b6d69bc3010c))
+* improve keyboard accessibility for notification interactions ([302833f](https://github.com/LeottaAlberto/BTime/commit/302833f116920f46c9f5e46c9a5749e9faa81690))
+* replace copy button with g-button component for improved consistency ([a3cea8f](https://github.com/LeottaAlberto/BTime/commit/a3cea8f26d766b66443e64c084832d61a1a6183f))
+* reposition notification bell within the main content area for improved layout ([2fc7409](https://github.com/LeottaAlberto/BTime/commit/2fc740974890c1e15fff35b586a0bd27ee63bd63))
+* update z-index for controls overlay and enhance focus management for next episode button ([d45a586](https://github.com/LeottaAlberto/BTime/commit/d45a586203fce149990d7e8529b951d189abd897))
+
 ## [1.10.0](https://github.com/LeottaAlberto/BTime/compare/v1.9.2...v1.10.0) (2026-12-02)
 
 
