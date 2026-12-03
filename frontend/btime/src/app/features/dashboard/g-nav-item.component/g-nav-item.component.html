@@ -8,7 +8,7 @@
   [class.hover:bg-neutral-700]="!isSelected()"
   (click)="onClick()"
   (keydown.enter)="onClick()"
-  (keydown.space)="onClick()">
+  (keydown.space)="$event.preventDefault(); onClick()">
   <div class="flex flex-row justify-start items-center gap-2 md:gap-3 md:max-w-3/4">
     <div class="hidden md:block pi pi-chevron-right text-xs pl-4"></div>
     <div class="pi pi-{{icon()}} text-sm 2xl:text-base"></div>

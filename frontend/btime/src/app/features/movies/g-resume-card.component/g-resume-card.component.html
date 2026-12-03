@@ -5,7 +5,7 @@
   [attr.aria-label]="cardTitle()"
   (click)="onClick()"
   (keydown.enter)="onClick()"
-  (keydown.space)="onClick()"
+  (keydown.space)="$event.preventDefault(); onClick()"
   class="group relative w-60 sm:w-68 md:w-72 2xl:w-84 aspect-video rounded-xl overflow-hidden cursor-pointer transition-all duration-300 hover:ring-2 hover:ring-violet-500 hover:shadow-xl hover:shadow-violet-900/20 text-white shrink-0
     focus:outline-none focus:ring-1 focus:ring-purple-500 focus:scale-105 focus:shadow-2xl focus:shadow-purple-950/80">
 
