@@ -19,6 +19,10 @@ export class GShowToastComponent {
       return;
 
     this.alert.close();
+
+    if (document.fullscreenElement)
+      document.exitFullscreen().catch(() => {});
+
     this.router.navigateByUrl(targetUrl);
   }
 }
