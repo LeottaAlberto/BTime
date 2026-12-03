@@ -7,7 +7,7 @@
     class="flex items-center gap-2 sm:gap-3 md:pb-4 md:border-b border-neutral-800/80 cursor-pointer rounded-xl p-1 transition-all shrink-0 focus:outline-none focus:ring-1 focus:ring-purple-500 focus:bg-neutral-800/50"
     (click)="router.navigate(['/dashboard'])"
     (keydown.enter)="router.navigate(['/dashboard'])"
-    (keydown.space)="router.navigate(['/dashboard'])">
+    (keydown.space)="$event.preventDefault(); router.navigate(['/dashboard'])">
     <div
       class="w-9 h-9 md:w-10 md:h-10 rounded-xl overflow-hidden shadow-md ring-1 ring-neutral-700/60
              bg-[url('https://cdn.create.vista.com/api/media/small/333790434/stock-photo-cropped-view-woman-holding-alarm-clock-blue-background-panoramic-shot')]
@@ -51,7 +51,7 @@
         title="Gestisci profilo e sicurezza"
         (click)="onClick()"
         (keydown.enter)="onClick()"
-        (keydown.space)="onClick()"
+        (keydown.space)="$event.preventDefault(); onClick()"
         class="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer rounded-lg p-1 hover:bg-white/5 transition-all focus:outline-none focus:ring-1 focus:ring-purple-400">
         <!-- Avatar con indicatore online -->
         <div class="relative shrink-0">

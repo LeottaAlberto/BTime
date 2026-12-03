@@ -106,7 +106,8 @@
           <div>
             <p class="text-[11px] uppercase tracking-wider text-neutral-400">Room Code</p>
             <p class="flex flex-row items-center gap-3 text-lg font-mono font-bold text-purple-300 select-text">{{ room.roomCode }}
-              <span (click)="copyOnBoard()" class="flex items-center border border-neutral-500 bg-neutral-600 rounded-2xl max-h-4 py-0 px-4 text-[10px] cursor-pointer hover:bg-neutral-600/50">Copy</span>
+              <!-- <span (click)="copyOnBoard()" class="flex items-center border border-neutral-500 bg-neutral-600 rounded-2xl max-h-4 py-0 px-4 text-[10px] cursor-pointer hover:bg-neutral-600/50">Copy</span> -->
+              <g-button (btnClick)="copyOnBoard()" label="Copy" [direction]="buttonPosition.Left" variant="secondary" />
             </p>
           </div>
           <button

@@ -7,7 +7,7 @@
     focus:outline-none focus:ring-1 focus:ring-purple-500 focus:scale-105 focus:shadow-2xl focus:shadow-purple-950/80"
   (click)="onClick()"
   (keydown.enter)="onClick()"
-  (keydown.space)="onClick()">
+  (keydown.space)="$event.preventDefault(); onClick()">
 
   <!-- Immagine di sfondo -->
   <div
