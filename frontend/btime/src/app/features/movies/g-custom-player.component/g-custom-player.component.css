@@ -4,32 +4,25 @@
   height: 100%;
 }
 
-/* Ottimizzazioni Hardware per Smart TV (Fire OS, Android TV, Tizen, webOS) */
-video {
-  transform: translate3d(0, 0, 0);
-  -webkit-transform: translate3d(0, 0, 0);
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
 /* Stili specifici per il Fullscreen nativo del browser */
 :fullscreen,
 :-webkit-full-screen {
-  width: 100vw !important;
-  height: 100vh !important;
+  width: 100% !important;
+  height: 100% !important;
   background-color: #000000 !important;
 }
 
 :fullscreen video,
 :-webkit-full-screen video {
+  position: absolute !important;
+  inset: 0 !important;
   width: 100% !important;
   height: 100% !important;
+  object-fit: contain !important;
   z-index: 1 !important;
 }
 
 :fullscreen .controls-overlay,
 :-webkit-full-screen .controls-overlay {
   z-index: 40 !important;
-  transform: translate3d(0, 0, 0);
-  -webkit-transform: translate3d(0, 0, 0);
 }

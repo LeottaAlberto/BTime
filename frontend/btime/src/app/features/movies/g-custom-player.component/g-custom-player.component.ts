@@ -12,7 +12,7 @@ import { Friend } from "../../../core/interfaces/friends/friends.interface";
 import { StatusType } from "../../../core/enums/statusType.enum";
 import { GButtonComponent } from "../../shared/g-button.component/g-button.component";
 import { ButtonPosition } from "../../../core/enums/button/button-position.enum";
-import { isTvClient } from "../../../core/services/deviceInfo/parseUserAgent.service";
+import { isTvAppBTimeClient, isTvClient } from "../../../core/services/deviceInfo/parseUserAgent.service";
 import { GShowToastComponent } from "../../shared/g-show-toast.component/g-show-toast.component";
 
 @Component({
@@ -37,6 +37,7 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
   public readonly buttonPosition = ButtonPosition;
 
   public readonly isTv = isTvClient();
+  public readonly isTvApp = isTvAppBTimeClient();
 
   private movS = inject(MovieService);
   private router = inject(Router);
@@ -74,6 +75,7 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
   private syncSub?: Subscription;
   private lastEpisodeId?: string;
   private hasAutoFocusedNext = false;
+  private hasTriedAutoFullscreen = false;
 
   private hideTimer: any;
   private saveTimer: any;
@@ -199,8 +201,11 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
   }
 
   public enterFullscreen(): void {
-    const elem = this.playerContainer()?.nativeElement as any;
+    // TvAppBTime gestisce già il fullscreen nativo della WebView: chiamare requestFullscreen()
+    // su Android WebView attiva onShowCustomView che rimpicciolisce il video e intercetta i tasti D-Pad.
+    if (this.isTvApp || document.getElementById("__tvFsStyle")) return;
 
+    const elem = this.playerContainer()?.nativeElement as any;
     if (!elem || document.fullscreenElement || (document as any).webkitFullscreenElement) return;
 
     if (elem.requestFullscreen) elem.requestFullscreen().catch(() => {});
@@ -261,7 +266,7 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
   // ==========================================================
   // GESTIONE TELECOMANDO SMART TV (FIRE TV, ANDROID TV, TIZEN, WEBOS)
   // ==========================================================
-  @HostListener("window:keydown", ["$event"])
+  @HostListener("document:keydown", ["$event"])
   public onTvKeyDown(event: KeyboardEvent): void {
     const key = event.key;
     const code = event.keyCode;
@@ -272,11 +277,12 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
       key === "MediaPlayPause" ||
       key === "MediaPlay" ||
       key === "MediaPause" ||
+      key === "Pause" ||
       key === " " ||
       code === 179 ||
       code === 250 ||
-      code === 19 ||
-      code === 32;
+      code === 32 ||
+      (code === 19 && key !== "ArrowUp" && key !== "Up");
     const isLeft = key === "ArrowLeft" || key === "Left" || code === 37 || code === 21;
     const isRight = key === "ArrowRight" || key === "Right" || code === 39 || code === 22;
     const isUp = key === "ArrowUp" || key === "Up" || code === 38 || code === 19;
@@ -322,7 +328,8 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
       return;
     }
 
-    if (this.isTv && !this.isFullscreen()) {
+    if (this.isTv && !this.isTvApp && !this.isFullscreen() && !this.hasTriedAutoFullscreen) {
+      this.hasTriedAutoFullscreen = true;
       this.enterFullscreen();
     }
 
@@ -397,6 +404,21 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
       ? Array.from(panelEl.querySelectorAll<HTMLElement>("button:not([disabled])"))
       : [];
     const panelIndex = active ? panelButtons.indexOf(active) : -1;
+
+    // Recupero automatico del focus se perso su body / container (es. dopo ingresso in fullscreen)
+    const containerEl = this.playerContainer()?.nativeElement;
+    if (
+      (isLeft || isRight || isUp || isDown) &&
+      (!active || active === document.body || active === containerEl)
+    ) {
+      event.preventDefault();
+      if (this.canControlPlayback() && this.playBtn()?.nativeElement) {
+        this.playBtn()?.nativeElement?.focus();
+      } else {
+        (bottomButtons[0] ?? this.backBtn()?.nativeElement)?.focus();
+      }
+      return;
+    }
 
     // Spostamento orizzontale nella barra superiore tra Back e Start Party
     if (isBackFocused && isRight) {
@@ -568,7 +590,13 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
 
   public focusPlayButton(): void {
     setTimeout(() => {
-      this.playBtn()?.nativeElement?.focus();
+      if (this.canControlPlayback() && this.playBtn()?.nativeElement) {
+        this.playBtn()?.nativeElement?.focus();
+        return;
+      }
+      const bottomEl = this.playerControls()?.nativeElement;
+      const firstActive = bottomEl?.querySelector<HTMLElement>("button:not([disabled])");
+      (firstActive ?? this.backBtn()?.nativeElement)?.focus();
     }, 50);
   }
 
@@ -595,7 +623,10 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
       this.partyS.sendSyncAction("play", time, true);
     }
 
-    if (this.isTv && !this.isFullscreen()) this.enterFullscreen();
+    if (this.isTv && !this.isTvApp && !this.isFullscreen() && !this.hasTriedAutoFullscreen) {
+      this.hasTriedAutoFullscreen = true;
+      this.enterFullscreen();
+    }
 
     this.isPlaying.set(true);
     // Nascondi i comandi dopo un breve intervallo quando parte
