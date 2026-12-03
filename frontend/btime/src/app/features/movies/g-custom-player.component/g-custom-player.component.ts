@@ -31,6 +31,8 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
   public playerControls = viewChild<ElementRef<HTMLElement>>("playerBottomControls");
   public partyPanel = viewChild<ElementRef<HTMLElement>>("partyPanel");
   public nextEpBtn = viewChild<ElementRef<HTMLButtonElement>>("nextEpBtn");
+  public previewVideoRef = viewChild<ElementRef<HTMLVideoElement>>("previewVideo");
+  public previewCanvasRef = viewChild<ElementRef<HTMLCanvasElement>>("previewCanvas");
 
   private readonly skipSeconds = 15;
 
@@ -59,6 +61,13 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
   public isDragging = signal<boolean>(false);
   public partyNotice = signal<string | null>("");
   public partyNoticeIcon = signal<string | null>("");
+  public showPreview = signal<boolean>(false);
+  public previewPercent = signal<number>(0);
+  public previewTime = signal<number>(0);
+  public isPreviewLoading = signal<boolean>(false);
+
+  private previewTimer: ReturnType<typeof setTimeout> | null = null;
+  public formattedPreviewTime = computed(() => this.formatSeconds(this.previewTime()));
 
   // Friends
   private friends: WritableSignal<Friend[]> = signal([]);
@@ -100,6 +109,13 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
         this.currentTime.set(0);
         this.duration.set(0);
         this.isPlaying.set(false);
+        this.onTimelineLeave();
+      }
+    });
+
+    effect(() => {
+      if (!this.showControls()) {
+        this.onTimelineLeave();
       }
     });
 
@@ -145,6 +161,10 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
     this.syncSub?.unsubscribe();
     if (this.saveTimer) {
       clearInterval(this.saveTimer);
+    }
+
+    if (this.previewTimer) {
+      clearTimeout(this.previewTimer);
     }
     clearTimeout(this.hideTimer);
     this.saveProgress();
@@ -261,6 +281,65 @@ export class GCustomPlayerComponent implements OnInit, OnDestroy {
         });
       },
     });
+  }
+
+  // ==========================================================
+  // PREVIEW MANAGEMENT
+  // ==========================================================
+  public onTimelineHover(event: MouseEvent): void {
+    if (!this.canControlPlayback() || this.duration() <= 0) return;
+
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+    const targetTime = ratio * this.duration();
+
+    this.previewTime.set(targetTime);
+    this.previewPercent.set(Math.max(8, Math.min(92, ratio * 100)));
+    this.showPreview.set(true);
+    this.isPreviewLoading.set(true);
+
+    if (this.previewTimer) {
+      clearTimeout(this.previewTimer);
+    }
+
+    this.previewTimer = setTimeout(() => {
+      const previewVideo = this.previewVideoRef()?.nativeElement;
+      if (!previewVideo || previewVideo.readyState < 1) {
+        this.isPreviewLoading.set(false);
+        return;
+      }
+
+      if (Math.abs(previewVideo.currentTime - targetTime) < 0.1) {
+        this.onPreviewSeeked();
+        return;
+      }
+
+      previewVideo.currentTime = targetTime;
+    }, 100);
+  }
+
+  public onTimelineLeave(): void {
+    if (this.previewTimer) {
+      clearTimeout(this.previewTimer);
+      this.previewTimer = null;
+    }
+    this.isDragging.set(false);
+    this.isPreviewLoading.set(false);
+    this.showPreview.set(false);
+  }
+
+  public onPreviewSeeked(): void {
+    this.isPreviewLoading.set(false);
+    if (!this.showPreview()) return;
+
+    const video = this.previewVideoRef()?.nativeElement;
+    const canvas = this.previewCanvasRef()?.nativeElement;
+    if (!video || !canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
   }
 
   // ==========================================================

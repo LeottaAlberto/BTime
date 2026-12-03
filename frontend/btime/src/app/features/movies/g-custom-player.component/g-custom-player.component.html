@@ -5,7 +5,7 @@
   (mousemove)="onUserActivity()"
   (mouseleave)="showControls.set(false)">
 
-  <!-- 1. Player Video HTML5 nativo per Smart TV (Layer 0 - Hardware Accelerated) -->
+  <!-- Player Video HTML5 nativo per Smart TV (Layer 0 - Hardware Accelerated) -->
   <video
     #videoPlayer
     autoplay
@@ -21,6 +21,17 @@
     [volume]="volume()"
     [muted]="isMuted()"
     class="absolute inset-0 w-full h-full object-contain cursor-pointer z-0">
+  </video>
+
+  <!-- Video nascosto dedicato all'estrazione dei preview frame -->
+  <video
+    #previewVideo
+    muted
+    playsinline
+    preload="metadata"
+    [src]="episode()?.path"
+    (seeked)="onPreviewSeeked()"
+    class="fixed top-0 left-0 w-px h-px opacity-0 pointer-events-none -z-10">
   </video>
 
   <!-- Pulsante Play centrale ben visibile quando il video è in pausa o l'autoplay è bloccato dal browser -->
@@ -50,7 +61,7 @@
     </button>
   }
 
-  <!-- 2. Overlay Controlli (Layer Z-40 - Sopra il video in tutte le modalità) -->
+  <!-- Overlay Controlli (Layer Z-40 - Sopra il video in tutte le modalità) -->
   <div
     class="controls-overlay absolute inset-0 z-40 flex flex-col justify-between transition-opacity duration-300 pointer-events-none"
     [class.opacity-0]="!showControls()"
@@ -210,15 +221,40 @@
         #playerTimelineBar
         aria-label="player-timeline-bar"
         (mousedown)="isDragging.set(canControlPlayback()); seekTo($event)"
-        (mousemove)="isDragging() && seekTo($event)"
+        (mousemove)="onTimelineHover($event); isDragging() && seekTo($event)"
         (mouseup)="isDragging.set(false)"
-        (mouseleave)="isDragging.set(false)"
+        (mouseleave)="onTimelineLeave()"
         [attr.tabindex]="canControlPlayback() ? 0 : -1"
         (keydown.arrowleft)="onSkip(false); $event.stopPropagation()"
         (keydown.arrowright)="onSkip(true); $event.stopPropagation()"
         [class.opacity-50]="!canControlPlayback()"
         [class.pointer-events-none]="!canControlPlayback()"
         class="group relative w-full h-2 hover:h-3 bg-neutral-700/80 rounded-full cursor-pointer flex items-center focus:h-3.5 focus:ring-1 focus:ring-purple-500 focus:outline-none transition-all">
+
+        <!-- Preview Timeline -->
+        @if (showPreview() && canControlPlayback()) {
+          <div
+            [style.left.%]="previewPercent()"
+            class="absolute bottom-6 -translate-x-1/2 pointer-events-none z-50 flex flex-col items-center gap-1.5 p-1.5 rounded-xl bg-neutral-900/95 border border-neutral-700 shadow-2xl">
+            <div class="relative w-40 h-22.5 rounded-lg bg-black overflow-hidden">
+              <canvas
+                #previewCanvas
+                width="160"
+                height="90"
+                class="w-full h-full object-cover">
+              </canvas>
+              @if (isPreviewLoading()) {
+                <div class="absolute inset-0 flex items-center justify-center bg-black/40">
+                  <div class="w-4 h-4 border-2 border-purple-500 border-t-transparent rounded-full animate-spin"></div>
+                </div>
+              }
+            </div>
+            <span class="text-xs font-mono font-semibold text-white px-2">
+              {{ formattedPreviewTime() }}
+            </span>
+          </div>
+        }
+
         <!-- Parte già vista (Viola) -->
         <div
           class="h-full bg-purple-500 rounded-full relative"
