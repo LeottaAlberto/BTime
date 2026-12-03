@@ -105,18 +105,18 @@ export class GDashboardComponent implements AfterViewInit, OnInit, OnDestroy {
     this.lastMainFocused = target;
     target.focus({ preventScroll: true });
 
+    const scrollableChild = target.closest<HTMLElement>('.overflow-y-auto, .overflow-x-auto');
+    if (scrollableChild && scrollableChild !== main) {
+      target.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+      return;
+    }
+
     const mainRect = main.getBoundingClientRect();
     const targetRect = target.getBoundingClientRect();
     const offsetTop = targetRect.top - mainRect.top + main.scrollTop;
     const desiredTop = Math.max(0, offsetTop - mainRect.height / 2 + targetRect.height / 2);
 
     main.scrollTo({ top: desiredTop, behavior: "smooth" });
-
-    // Se l'elemento appartiene a una riga a scorrimento orizzontale, scrolla solo quel container
-    const horizontalRow = target.closest<HTMLElement>('.overflow-x-auto');
-    if (horizontalRow) {
-      target.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
-    }
   }
 
   private isSameRow(a: DOMRect, b: DOMRect): boolean {

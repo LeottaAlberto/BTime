@@ -1,4 +1,4 @@
-import { Component, ElementRef, HostListener, inject, signal } from "@angular/core";
+import { Component, ElementRef, HostListener, inject, signal, viewChild } from "@angular/core";
 import { NotificationService } from "../../../core/services/notifications/notification.service";
 import { NotificationItem } from "../../../core/interfaces/notifications/notification.interface";
 import { Router } from "@angular/router";
@@ -15,13 +15,22 @@ export class GNotificationBellComponent {
   private route = inject(Router);
   private elRef = inject(ElementRef);
   public notifService = inject(NotificationService);
+  public bellBtn = viewChild<ElementRef<HTMLButtonElement>>("bellBtn");
 
   public isOpen = signal(false);
 
   @HostListener("document:click", ["$event"])
   public onDocumentClick(event: MouseEvent): void {
-    if (this.isOpen() && !this.elRef.nativeElement.contains(event.target))
+    const target = event.target as Node | null;
+    if (this.isOpen() && target && !this.elRef.nativeElement.contains(target))
       this.isOpen.set(false);
+  }
+
+  @HostListener("document:keydown.escape")
+  public onEscapeKey(): void {
+    if (!this.isOpen()) return;
+    this.isOpen.set(false);
+    this.bellBtn()?.nativeElement?.focus();
   }
 
   public getAvatarUrl(raw?: string | null): string | null {
@@ -33,7 +42,8 @@ export class GNotificationBellComponent {
     return raw;
   }
 
-  public toggleDropdown(): void {
+  public toggleDropdown(event?: Event): void {
+    event?.stopPropagation();
     this.isOpen.update((u) => !u);
   }
 
