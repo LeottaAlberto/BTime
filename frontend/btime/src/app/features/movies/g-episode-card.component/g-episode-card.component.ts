@@ -1,9 +1,10 @@
 import { Component, computed, input, output } from "@angular/core";
 import { EpisodeDetail } from "../../../core/interfaces/dashboard/movies/movies.interface";
 import { environment } from "../../../../environments/environment";
+import { GButtonComponent } from "../../shared/g-button.component/g-button.component";
 
 @Component({
-  imports: [],
+  imports: [GButtonComponent],
   selector: "g-episode-card",
   styleUrl: "./g-episode-card.component.css",
   templateUrl: "./g-episode-card.component.html",
@@ -13,10 +14,12 @@ export class GEpisodeCardComponent {
   public fallbackIcon = input<string>("/hero-banner-fallback.jpg");
 
   public play = output<EpisodeDetail>();
+  public markSeen = output<EpisodeDetail>();
 
   public isCompleted = input<boolean>(false);
   public progress = input<number>(0);
   public stoppedAtSeconds = input<number | undefined>(undefined);
+  public isMarking = input<boolean>(false);
 
   // Calcola se l'episodio è visto tutto (completato o >= 90%)
   public isWatched = computed(() => {
@@ -51,5 +54,9 @@ export class GEpisodeCardComponent {
 
   public onPlay(): void {
     this.play.emit(this.episode());
+  }
+
+  public onMarkEpisodeSeen(): void {
+    this.markSeen.emit(this.episode());
   }
 }

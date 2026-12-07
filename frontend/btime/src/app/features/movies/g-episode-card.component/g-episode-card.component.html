@@ -1,85 +1,104 @@
 <div
-  tabindex="0"
-  role="button"
-  [attr.aria-label]="'Episodio ' + episode().episodeNumber + ': ' + episode().title"
-  (click)="onPlay()"
-  (keydown.enter)="onPlay()"
-  (keydown.space)="$event.preventDefault(); onPlay()"
-  class="group relative flex flex-col bg-neutral-900/70 border border-neutral-800/80 hover:border-purple-600/50 rounded-xl overflow-hidden hover:scale-[1.02] transition-all duration-300 shadow-md cursor-pointer focus:outline-none focus:ring-1 focus:ring-purple-500 focus:scale-[1.04] focus:border-purple-500 focus:shadow-2xl focus:shadow-purple-950/80"
   [class.opacity-80]="isWatched()"
-  [class.hover:opacity-100]="isWatched()">
+  [class.hover:opacity-100]="isWatched()"
+  class="relative flex flex-col sm:flex-row sm:items-center gap-4 p-4 sm:p-5 rounded-xl overflow-hidden bg-neutral-900/50 border border-white/5 hover:border-purple-600/50 focus-within:border-purple-500/80 transition-all duration-300 shadow-md">
 
-  <!-- Thumbnail 16:9 con Overlay -->
-  <div class="relative aspect-video w-full bg-neutral-950 overflow-hidden">
-    <div
-      class="absolute inset-0 bg-no-repeat bg-center bg-cover group-hover:scale-105 group-focus:scale-105 transition-transform duration-500"
-      [style.backgroundImage]="'url(' + resolvedIcon() + ')'">
-    </div>
+  <!-- Area riproduzione cliccabile e navigabile (separata dal pulsante Seen) -->
+  <div
+    tabindex="0"
+    role="button"
+    [attr.aria-label]="'Episodio ' + episode().episodeNumber + ': ' + episode().title"
+    (click)="onPlay()"
+    (keydown.enter)="onPlay()"
+    (keydown.space)="$event.preventDefault(); onPlay()"
+    class="group flex flex-col sm:flex-row sm:items-start gap-4 flex-1 min-w-0 cursor-pointer rounded-lg focus:outline-none focus:ring-1">
 
-    <!-- Overlay Play al passaggio o focus -->
-    <div class="absolute inset-0 bg-black/40 group-hover:bg-purple-950/40 group-focus:bg-purple-950/40 opacity-0 group-hover:opacity-100 group-focus:opacity-100 transition-opacity duration-300 flex items-center justify-center">
-      <div class="w-10 h-10 rounded-full bg-purple-600 text-white flex items-center justify-center shadow-lg shadow-purple-600/50">
-        <i class="pi pi-play text-sm ml-0.5"></i>
+    <!-- Thumbnail 16:9 -->
+    <div class="relative w-full sm:w-52 md:w-64 shrink-0 aspect-video rounded-md overflow-hidden">
+      <div
+        class="absolute inset-0 bg-no-repeat bg-center bg-cover transition-transform duration-500 group-hover:scale-105"
+        [style.backgroundImage]="'url(' + resolvedIcon() + ')'">
       </div>
-    </div>
 
-    <!-- Badge Numero Episodio (In alto a sinistra) -->
-    <div class="absolute top-2 left-2 z-10">
-      <span class="px-2 py-0.5 rounded-md bg-purple-600/90 text-white font-bold text-[11px] shadow">
-        EP. {{ episode().episodeNumber }}
-      </span>
-    </div>
-
-    <!-- 1. BADGE "VISTO" (In alto a destra, solo se completato) -->
-    @if (isWatched()) {
-      <div class="absolute top-2 -right-10 z-10 flex items-center justify-center w-30 h-7 rotate-45 bg-emerald-600/90 text-white backdrop-blur-xs rounded-sm shadow-xl shadow-black/50">
-        <div class="rotate-45">
-          <!-- <i class="pi pi-check text-[11px] -rotate-45"> Seen</i> -->
+      <!-- Overlay Play al passaggio o focus -->
+      <div class="absolute inset-0 group-hover:bg-purple-950/40 opacity-0 group-hover:opacity-100 focus:border-transparent group-focus:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+        <div class="w-10 h-10 rounded-full bg-purple-600 text-white flex items-center justify-center shadow-lg shadow-purple-600/50">
+          <i class="pi pi-play text-sm ml-0.5"></i>
         </div>
       </div>
-    }
 
-    <!-- Durata (In basso a destra) -->
-    @if (episode().duration) {
-      <div class="absolute bottom-2 right-2 z-10">
-        <span class="px-1.5 py-0.5 rounded bg-black/75 text-neutral-200 text-[11px] font-medium">
-          {{ episode().duration }}m
+      <!-- Badge Numero Episodio (In alto a sinistra) -->
+      <div class="absolute top-2 left-2 z-10">
+        <span class="px-2 py-1 rounded-md bg-purple-600/90 text-white font-bold text-xs shadow">
+          EP. {{ episode().episodeNumber }}
         </span>
       </div>
-    }
 
-    <!-- 2. BARRA DI PROGRESSO (In fondo alla thumbnail, solo se visto parzialmente) -->
-    @if (isPartiallyWatched()) {
-      <div class="absolute bottom-0 left-0 w-full h-1.5 bg-neutral-900/90 z-20 overflow-hidden">
-        <div
-          class="h-full bg-purple-500 transition-all duration-300"
-          [style.width.%]="progressPercent()">
-        </div>
-      </div>
-    }
-  </div>
-
-  <!-- Dettagli Episodio -->
-  <div class="p-3.5 flex flex-col gap-1 flex-1">
-    <div class="flex items-center justify-between gap-2">
-      <h4
-        class="text-sm font-semibold text-white group-hover:text-purple-300 group-focus:text-purple-300 transition truncate"
-        [title]="episode().title">
-        {{ episode().title }}
-      </h4>
-
-      <!-- Percentuale testuale opzionale (es. 45%) -->
+      <!-- Barra di progresso (In fondo alla thumbnail, solo se visto parzialmente) -->
       @if (isPartiallyWatched()) {
-        <span class="text-[10px] font-semibold text-purple-400 shrink-0">
-          {{ progressPercent() }}%
-        </span>
+        <div class="absolute bottom-0 left-0 w-full h-1.5 bg-neutral-900/90 z-20 overflow-hidden">
+          <div
+            class="h-full bg-purple-500 transition-all duration-300"
+            [style.width.%]="progressPercent()">
+          </div>
+        </div>
       }
     </div>
 
-    @if (episode().description) {
-      <p class="text-xs text-neutral-400 line-clamp-2 leading-relaxed">
-        {{ episode().description }}
-      </p>
+    <!-- Dettagli Episodio -->
+    <div class="px-1 sm:px-2 flex flex-col items-start gap-1.5 flex-1 min-w-0">
+      <div class="flex flex-row items-center justify-between gap-2 w-full">
+        <h4
+          class="text-lg sm:text-xl font-semibold text-white group-hover:text-purple-300 group-focus:text-purple-300 transition truncate"
+          [title]="episode().title">
+          {{ episode().title }}
+        </h4>
+        <!-- Durata -->
+        @if (episode().duration) {
+          <span class="shrink-0 px-2 py-1 rounded bg-black/75 text-neutral-200 text-xs font-medium">
+            {{ episode().duration }}m
+          </span>
+        }
+      </div>
+
+      @if (episode().description) {
+        <p class="w-11/12 text-xs text-neutral-400 leading-relaxed line-clamp-5">
+          {{ episode().description }}
+        </p>
+      }
+    </div>
+  </div>
+
+  <!-- Slot pulsante Segna come visto (mantiene la stessa colonna a destra anche quando è già visto) -->
+  <div
+    [class.max-sm:hidden]="isWatched()"
+    class="w-14 shrink-0 self-end sm:self-center flex justify-center z-10">
+    @if (!isWatched()) {
+      <g-button
+        (btnClick)="onMarkEpisodeSeen()"
+        (keydown.enter)="$event.stopPropagation()"
+        (keydown.space)="$event.stopPropagation()"
+        [loading]="isMarking()"
+        icon="check"
+        variant="secondary"
+        title="Seen" />
     }
   </div>
+
+  <!-- Ribbon "Seen" (posizionato sull'angolo esterno della card con overflow-hidden) -->
+  @if (isWatched()) {
+    <div
+      class="
+        pointer-events-none select-none
+        absolute top-3 -right-9 z-20 w-32 h-7 rotate-45
+        flex items-center justify-center gap-1
+        bg-linear-to-b from-emerald-400 via-emerald-600 to-emerald-800
+        border-t border-emerald-200/70 border-b-2 border-b-emerald-950/90
+        shadow-[0_6px_14px_rgba(0,0,0,0.75),inset_0_1px_0_rgba(255,255,255,0.45)]
+        text-white font-bold text-[10px] tracking-widest uppercase
+      ">
+      <i class="pi pi-check text-[10px] drop-shadow-[0_1px_1px_rgba(0,0,0,0.7)]"></i>
+      <span class="drop-shadow-[0_1px_1px_rgba(0,0,0,0.7)]">Seen</span>
+    </div>
+  }
 </div>
