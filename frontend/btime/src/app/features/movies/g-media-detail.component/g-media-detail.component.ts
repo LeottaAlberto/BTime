@@ -5,6 +5,9 @@ import { EpisodeDetail, SeasonDetail, SeriesCard, SeriesDetail } from "../../../
 import { environment } from "../../../../environments/environment";
 import { GSeasonTabComponent } from "../g-season-tab.component/g-season-tab.component";
 import { GEpisodeCardComponent } from "../g-episode-card.component/g-episode-card.component";
+import { MediaType } from "../../../core/enums/mediaType.enum";
+import { AlertService } from "../../../core/services/alertMessage/alert.service";
+import { StatusType } from "../../../core/enums/statusType.enum";
 
 @Component({
   imports: [GSeasonTabComponent, GEpisodeCardComponent],
@@ -15,6 +18,7 @@ import { GEpisodeCardComponent } from "../g-episode-card.component/g-episode-car
 export class GMediaDetailComponent implements OnInit {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
+  private alertS = inject(AlertService);
   public movS = inject(MovieService);
 
   public id = input<string>("");
@@ -23,6 +27,7 @@ export class GMediaDetailComponent implements OnInit {
   public selectedSeason: WritableSignal<SeasonDetail | null> = signal(null);
   public tvInfo: WritableSignal<SeriesCard | null> = signal(null);
   public isLoading: WritableSignal<boolean> = signal(true);
+  public markingEpisodeIds: WritableSignal<Set<string>> = signal(new Set());
 
   public resolvedIcon = computed(() => {
     const raw = this.seriesDetail()?.icon || this.tvInfo()?.icon;
@@ -118,5 +123,75 @@ export class GMediaDetailComponent implements OnInit {
     }
     return raw;
 
+  }
+
+  public onMarkEpisodeSeen(ep: EpisodeDetail): void {
+    const selEp = this.selectedSeason()?.episodes.find(e => e.id === ep.id);
+
+    if (!selEp || this.markingEpisodeIds().has(selEp.id))
+      return;
+
+    const durationSeconds = this.movS.resolveDurationSeconds(selEp.duration);
+
+    this.markingEpisodeIds.update((ids) => {
+      const next = new Set(ids);
+      next.add(selEp.id);
+      return next;
+    });
+
+    const clearMarking = () => {
+      this.markingEpisodeIds.update((ids) => {
+        const next = new Set(ids);
+        next.delete(selEp.id);
+        return next;
+      });
+    };
+
+    this.movS.saveProgress({
+      Duration: durationSeconds,
+      Id: selEp.id,
+      ProgressSecond: durationSeconds,
+      Type: MediaType.Episode
+    }).subscribe({
+      next: () => {
+        clearMarking();
+
+        const markEpisode = (episodes: EpisodeDetail[]) =>
+          episodes.map((e) =>
+            e.id === selEp.id
+              ? { ...e, isCompleted: true, progress: 100, stoppedAtSeconds: durationSeconds }
+              : e,
+          );
+
+        this.selectedSeason.update((s) =>
+          s ? { ...s, episodes: markEpisode(s.episodes) } : s,
+        );
+
+        this.seriesDetail.update((detail) => {
+          if (!detail) return detail;
+          const activeSeasonId = this.selectedSeason()?.id;
+          return {
+            ...detail,
+            seasons: detail.seasons.map((season) =>
+              season.id === activeSeasonId
+                ? { ...season, episodes: markEpisode(season.episodes) }
+                : season,
+            ),
+          };
+        });
+
+        this.movS.watMovs.update((list) =>
+          (list ?? []).filter((item) => !(item.id === selEp.id && item.mediaType === "episode")),
+        );
+      },
+      error: () => {
+        clearMarking();
+        this.alertS.show({
+          title: "Episodes",
+          message: "Unable to mark episode as seen. Please try again.",
+          status: StatusType.Bad,
+        });
+      },
+    });
   }
 }

@@ -117,17 +117,23 @@
           <span class="text-xs font-normal text-neutral-400">({{ selectedSeason()!.episodes.length }})</span>
         </h3>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5">
+        <div class="flex flex-col gap-3">
           @for (ep of selectedSeason()!.episodes; track ep.id) {
             <g-episode-card
               [episode]="ep"
               [isCompleted]="ep.isCompleted ?? false"
               [progress]="ep.progress ?? 0"
               [stoppedAtSeconds]="ep.stoppedAtSeconds"
+              [isMarking]="markingEpisodeIds().has(ep.id)"
               [fallbackIcon]="resolvedIcon()"
-              (play)="playEpisode($event)" />
+              (play)="playEpisode($event)"
+              (markSeen)="onMarkEpisodeSeen($event)" />
           }
         </div>
+
+        <!-- <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5">
+
+        </div> -->
       </div>
     } @else if (seriesDetail() && (!selectedSeason() || selectedSeason()!.episodes.length === 0)) {
       <div class="w-full py-12 text-center text-neutral-500 text-sm italic">
