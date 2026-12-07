@@ -18,6 +18,9 @@ public class AdminMovieController(AppDbContext db, IWebHostEnvironment env) : Co
     private readonly AppDbContext _db = db;
     private readonly IWebHostEnvironment _env = env;
 
+
+    private static readonly int MAX_LENGHT_DESCRIPTION = 1000;
+
     /// <summary>
     /// Verifica accesso admin
     /// </summary>
@@ -686,6 +689,9 @@ public class AdminMovieController(AppDbContext db, IWebHostEnvironment env) : Co
     [HttpPut("episode/{id}")]
     public async Task<IActionResult> UpdateEpisode([FromRoute] Guid id, [FromBody] UpdateEpisodeReq req)
     {
+        if (req.Description is not null && req.Description.Length > MAX_LENGHT_DESCRIPTION)
+            return BadRequest(new { message = $"The description entered must contain a maximum of {MAX_LENGHT_DESCRIPTION} characters" });
+
         var ep = await _db.EpisodesMs.FirstOrDefaultAsync(e => e.Id == id && !e.IsDeleted);
         if (ep == null)
             return NotFound(new { message = "Episodio non trovato." });
