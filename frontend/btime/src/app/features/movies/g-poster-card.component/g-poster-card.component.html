@@ -1,29 +1,61 @@
 <div
-  tabindex="0"
-  role="button"
-  [attr.aria-label]="title()"
-  class="group relative w-36 h-52 sm:w-40 sm:h-60 md:w-44 md:h-64 2xl:w-52 2xl:h-76 rounded-xl overflow-hidden cursor-pointer transition-all duration-300 text-white shrink-0
+  [class.opacity-80]="isWatched()"
+  [class.hover:opacity-100]="isWatched()"
+  class="group relative w-36 h-52 sm:w-40 sm:h-60 md:w-44 md:h-64 2xl:w-52 2xl:h-76 rounded-xl overflow-hidden transition-all duration-300 text-white shrink-0
     hover:ring-2 hover:ring-violet-500 hover:shadow-xl hover:shadow-violet-900/30
-    focus:outline-none focus:ring-1 focus:ring-purple-500 focus:scale-105 focus:shadow-2xl focus:shadow-purple-950/80"
-  (click)="onClick()"
-  (keydown.enter)="onClick()"
-  (keydown.space)="$event.preventDefault(); onClick()">
+    focus-within:ring-1 focus-within:ring-purple-500">
 
   <!-- Immagine di sfondo -->
   <div
-    class="absolute inset-0 bg-no-repeat bg-center bg-cover transition-transform duration-500 group-hover:scale-110 group-focus:scale-110"
+    class="absolute inset-0 bg-no-repeat bg-center bg-cover transition-transform duration-500 group-hover:scale-110 group-focus-within:scale-110"
     [style.backgroundImage]="resolvedIcon() ? 'url(' + resolvedIcon() + ')' : ''">
   </div>
 
-  <!-- Overlay scuro sfumato in basso con Titolo -->
-  <div class="absolute inset-0 bg-linear-to-t from-black/85 via-black/20 to-transparent transition-opacity duration-300 flex flex-col justify-end p-3 z-10">
+  <!-- Area cliccabile Play / Dettaglio -->
+  <div
+    tabindex="0"
+    role="button"
+    [attr.aria-label]="title()"
+    (click)="onClick()"
+    (keydown.enter)="onClick()"
+    (keydown.space)="$event.preventDefault(); onClick()"
+    class="absolute inset-0 z-10 cursor-pointer bg-linear-to-t from-black/85 via-black/20 to-transparent flex flex-col justify-end p-3 focus:outline-none">
     @if (title()) {
       <p class="text-sm font-semibold truncate">{{title()}}</p>
     }
   </div>
 
+  <!-- In alto a sinistra: Badge "Seen" oppure pulsante "Segna come visto" (solo Film) -->
+  @if (isFilm() && id()) {
+    <div class="absolute top-2 left-2 z-20">
+      @if (isWatched()) {
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-600/90 text-white text-[10px] font-bold uppercase tracking-wide shadow">
+          <i class="pi pi-check text-[9px]"></i>
+          <span>Seen</span>
+        </span>
+      } @else {
+        <button
+          type="button"
+          tabindex="0"
+          [disabled]="isMarking()"
+          (click)="onMarkFilmSeen($event)"
+          (keydown.enter)="$event.stopPropagation()"
+          (keydown.space)="$event.stopPropagation()"
+          title="Mark as seen"
+          aria-label="Mark as seen"
+          class="w-8 h-8 rounded-full bg-black/75 hover:bg-purple-600 border border-white/20 text-white flex items-center justify-center shadow-lg cursor-pointer transition focus:outline-none focus:ring-1 focus:ring-purple-400 disabled:opacity-50">
+          @if (isMarking()) {
+            <span class="pi pi-spin pi-spinner text-xs"></span>
+          } @else {
+            <span class="pi pi-check text-xs"></span>
+          }
+        </button>
+      }
+    </div>
+  }
+
   <!-- Badge in alto a destra (Stagioni o Anno) -->
-  <div class="absolute top-2 right-2 z-10 flex items-center gap-1">
+  <div class="pointer-events-none absolute top-2 right-2 z-20 flex items-center gap-1">
     @if (season() && season()! > 0) {
       <p class="text-[11px] font-medium text-white bg-black/60 backdrop-blur-md px-1.5 py-0.5 rounded border border-neutral-700/50">
         {{season()}} {{ season() === 1 ? 'Stagione' : 'Stagioni' }}
@@ -35,4 +67,10 @@
     }
   </div>
 
+  <!-- Barra di progresso (se Film iniziato ma non completato) -->
+  @if (isPartiallyWatched()) {
+    <div class="pointer-events-none absolute bottom-0 inset-x-0 h-1 bg-neutral-900/90 z-20">
+      <div class="h-full bg-purple-500 transition-all duration-300" [style.width.%]="progressPercent()"></div>
+    </div>
+  }
 </div>
