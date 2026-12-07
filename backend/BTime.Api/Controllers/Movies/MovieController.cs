@@ -174,19 +174,54 @@ namespace BTime.Api.Controllers.Dashboard
                 .OrderByDescending(m => m.CreatedAt)
                 .ToListAsync();
 
-            var list = movies.Select(m => new MovieCardRes
+            var userIdClaim = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            Guid.TryParse(userIdClaim, out var userId);
+
+            var movieIds = movies.Select(m => m.Id).ToList();
+            var watchedMap = new Dictionary<Guid, int>();
+
+            if (userId != Guid.Empty && movieIds.Count > 0)
             {
-                Id = m.Id,
-                Title = m.Title,
-                Icon = FormatUrl(m.RImagesM?.Path),
-                Description = m.Description,
-                Duration = m.Duration,
-                ReleaseYear = m.CreatedAt.Year,
-                ViewCount = m.ViewCount,
-                Tags = m.TagsDs
-                    .Where(td => td.RTagM != null)
-                    .Select(td => td.RTagM.Name)
-                    .ToList()
+                var watchedList = await _db.MoviesDs
+                    .AsNoTracking()
+                    .Where(md => md.RUserId == userId && movieIds.Contains(md.RMoviesMid))
+                    .Select(md => new { md.RMoviesMid, Stopped = (int)(md.StoppedAtSeconds ?? 0), md.LastWatchedAt })
+                    .ToListAsync();
+
+                watchedMap = watchedList
+                    .GroupBy(x => x.RMoviesMid)
+                    .ToDictionary(
+                        g => g.Key,
+                        g => g.OrderByDescending(x => x.LastWatchedAt ?? DateTime.MinValue).First().Stopped
+                    );
+            }
+
+            var list = movies.Select(m =>
+            {
+                var stoppedSec = watchedMap.TryGetValue(m.Id, out var sec) ? sec : 0;
+                var durSec = (m.Duration ?? 0) > 300 ? (m.Duration ?? 0) : (m.Duration ?? 0) * 60;
+                var progress = durSec > 0
+                    ? (int)Math.Clamp(Math.Round((double)stoppedSec / durSec * 100), 0, 100)
+                    : 0;
+                var isCompleted = progress >= 90 || (durSec == 0 && stoppedSec >= 60);
+
+                return new MovieCardRes
+                {
+                    Id = m.Id,
+                    Title = m.Title,
+                    Icon = FormatUrl(m.RImagesM?.Path),
+                    Description = m.Description,
+                    Duration = m.Duration,
+                    ReleaseYear = m.CreatedAt.Year,
+                    ViewCount = m.ViewCount,
+                    StoppedAtSeconds = stoppedSec,
+                    Progress = isCompleted && progress == 0 ? 100 : progress,
+                    IsCompleted = isCompleted,
+                    Tags = m.TagsDs
+                        .Where(td => td.RTagM != null)
+                        .Select(td => td.RTagM.Name)
+                        .ToList()
+                };
             }).ToList();
 
             if (list.Count == 0)
@@ -310,6 +345,7 @@ namespace BTime.Api.Controllers.Dashboard
                                     var stoppedSec = watchedMap.TryGetValue(e.Id, out var sec) ? sec : 0;
                                     var durSec = (e.Duration ?? 0) > 300 ? (e.Duration ?? 0) : (e.Duration ?? 0) * 60;
                                     var progress = durSec > 0 ? (int)Math.Clamp(Math.Round((double)stoppedSec / durSec * 100), 0, 100) : 0;
+                                    var isCompleted = progress >= 90 || (durSec == 0 && stoppedSec >= 60);
 
                                     return new EpisodeDetailRes
                                     {
@@ -321,8 +357,8 @@ namespace BTime.Api.Controllers.Dashboard
                                         Path = FormatUrl(e.Path),
                                         Icon = FormatUrl(e.RImagesM?.Path),
                                         StoppedAtSeconds = stoppedSec,
-                                        Progress = progress,
-                                        IsCompleted = progress >= 90,
+                                        Progress = isCompleted && progress == 0 ? 100 : progress,
+                                        IsCompleted = isCompleted,
                                         SeriesId = s.Id
                                     };
                                 }).ToList()
@@ -400,6 +436,7 @@ namespace BTime.Api.Controllers.Dashboard
 
             var durSec = (ep.Duration ?? 0) > 300 ? (ep.Duration ?? 0) : (ep.Duration ?? 0) * 60;
             var progress = durSec > 0 ? (int)Math.Clamp(Math.Round((double)stoppedSec / durSec * 100), 0, 100) : 0;
+            var isCompleted = progress >= 90 || (durSec == 0 && stoppedSec >= 60);
 
             var res = new EpisodeDetailRes
             {
@@ -411,8 +448,8 @@ namespace BTime.Api.Controllers.Dashboard
                 Path = FormatUrl(ep.Path),
                 Icon = FormatUrl(ep.RImagesM?.Path),
                 StoppedAtSeconds = stoppedSec,
-                Progress = progress,
-                IsCompleted = progress >= 90,
+                Progress = isCompleted && progress == 0 ? 100 : progress,
+                IsCompleted = isCompleted,
                 NextEpisodeId = nextEp?.Id,
                 NextEpisodeTitle = nextEp?.Title,
                 SeriesId = ep.RSeasonM?.RSeriesMid
@@ -450,6 +487,7 @@ namespace BTime.Api.Controllers.Dashboard
 
             var durSec = (film.Duration ?? 0) > 300 ? (film.Duration ?? 0) : (film.Duration ?? 0) * 60;
             var progress = durSec > 0 ? (int)Math.Clamp(Math.Round((double)stoppedSec / durSec * 100), 0, 100) : 0;
+            var isCompleted = progress >= 90 || (durSec == 0 && stoppedSec >= 60);
 
             var res = new EpisodeDetailRes
             {
@@ -461,8 +499,8 @@ namespace BTime.Api.Controllers.Dashboard
                 Path = FormatUrl(film.Path),
                 Icon = FormatUrl(film.RImagesM?.Path),
                 StoppedAtSeconds = stoppedSec,
-                Progress = progress,
-                IsCompleted = progress >= 90
+                Progress = isCompleted && progress == 0 ? 100 : progress,
+                IsCompleted = isCompleted
             };
 
             return Ok(res);
@@ -499,7 +537,7 @@ namespace BTime.Api.Controllers.Dashboard
 
                 if (isCompleted)
                 {
-                    var finalSec = (short)Math.Max(req.ProgressSecond, req.Duration);
+                    var finalSec = (short)Math.Min(short.MaxValue, Math.Max(req.ProgressSecond, req.Duration));
                     if (record != null)
                     {
                         record.StoppedAtSeconds = finalSec;
