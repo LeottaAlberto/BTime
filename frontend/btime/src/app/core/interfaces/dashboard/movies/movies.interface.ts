@@ -33,6 +33,9 @@ export interface MovieCard {
   releaseYear?: number;
   viewCount?: number;
   tags?: string[];
+  stoppedAtSeconds?: number;
+  progress?: number;
+  isCompleted?: boolean;
 }
 
 export interface SeriesCard {
