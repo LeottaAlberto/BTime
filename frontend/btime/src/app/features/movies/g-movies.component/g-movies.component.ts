@@ -5,6 +5,9 @@ import { GHeroBannerComponent } from "../g-hero-banner.component/g-hero-banner.c
 import { GMediaRowComponent } from "../g-media-row.component/g-media-row.component";
 import { MovieService } from "../../../core/services/dashboard/movies.service";
 import { WatchPartyService } from "../../../core/services/watchParty/watchParty.service";
+import { AlertService } from "../../../core/services/alertMessage/alert.service";
+import { MediaType } from "../../../core/enums/mediaType.enum";
+import { StatusType } from "../../../core/enums/statusType.enum";
 
 @Component({
   imports: [GTopNavBarComponent, GHeroBannerComponent, GMediaRowComponent],
@@ -15,8 +18,10 @@ import { WatchPartyService } from "../../../core/services/watchParty/watchParty.
 export class GMoviesComponent implements OnInit {
   public movS = inject(MovieService);
   public partyS = inject(WatchPartyService);
+  private alertS = inject(AlertService);
   private router = inject(Router);
   public isJoining = signal(false);
+  public markingFilmIds = signal<Set<string>>(new Set());
 
   constructor() {
     effect(() => {
@@ -45,5 +50,57 @@ export class GMoviesComponent implements OnInit {
     } catch {
       this.isJoining.set(false);
     }
+  }
+
+  public onMarkFilmSeen(filmId: string): void {
+    const film = (this.movS.films() ?? []).find((f) => f.id === filmId);
+    if (!film || this.markingFilmIds().has(filmId)) return;
+
+    const durationSeconds = this.movS.resolveDurationSeconds(film.duration);
+
+    this.markingFilmIds.update((ids) => {
+      const next = new Set(ids);
+      next.add(filmId);
+      return next;
+    });
+
+    const clearMarking = () => {
+      this.markingFilmIds.update((ids) => {
+        const next = new Set(ids);
+        next.delete(filmId);
+        return next;
+      });
+    };
+
+    this.movS.saveProgress({
+      Id: filmId,
+      Type: MediaType.Movie,
+      Duration: durationSeconds,
+      ProgressSecond: durationSeconds,
+    }).subscribe({
+      next: () => {
+        clearMarking();
+
+        this.movS.films.update((list) =>
+          (list ?? []).map((item) =>
+            item.id === filmId
+              ? { ...item, isCompleted: true, progress: 100, stoppedAtSeconds: durationSeconds }
+              : item,
+          ),
+        );
+
+        this.movS.watMovs.update((list) =>
+          (list ?? []).filter((item) => !(item.id === filmId && item.mediaType === "movie")),
+        );
+      },
+      error: () => {
+        clearMarking();
+        this.alertS.show({
+          title: "Films",
+          message: "Unable to mark film as seen. Please try again.",
+          status: StatusType.Bad,
+        });
+      },
+    });
   }
 }

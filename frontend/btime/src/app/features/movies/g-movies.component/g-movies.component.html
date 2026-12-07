@@ -39,7 +39,12 @@
     <g-media-row [titleRow]="'Continue Watching'" [items]="movS.watMovs() ?? []" />
 
     <!-- Films Section -->
-    <g-media-row [titleRow]="'Films'" [isVertical]="true" [items]="movS.films() ?? []" />
+    <g-media-row
+      [titleRow]="'Films'"
+      [isVertical]="true"
+      [items]="movS.films() ?? []"
+      [markingIds]="markingFilmIds()"
+      (markFilmSeen)="onMarkFilmSeen($event)" />
 
     <!-- TV Series Section -->
     <g-media-row [titleRow]="'TV Series'" [isVertical]="true" [items]="movS.series() ?? []" />
