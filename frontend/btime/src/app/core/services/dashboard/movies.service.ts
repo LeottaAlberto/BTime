@@ -102,6 +102,15 @@ export class MovieService {
     return this.http.post<any>(`${environment.apiUrl}/dashboard/movies/save-progress`, req, {context: new HttpContext().set(SKIP_LOADING, true)});
   }
 
+  /**
+   * Converte la durata restituita dal backend (> 300 già in secondi, <= 300 in minuti)
+   * garantendo almeno 60 secondi per i contenuti privi di durata in DB.
+   */
+  public resolveDurationSeconds(duration?: number): number {
+    const raw = duration ?? 0;
+    return raw > 300 ? raw : (raw > 0 ? raw * 60 : 60);
+  }
+
   public inviteFriendToWatchParty(roomCode: string, friendUserId: string): Observable<void> {
     return this.http.post<void>(`${environment.apiUrl}/dashboard/movies/watch-party/${roomCode}/invite/${friendUserId}`,{},);
   }
