@@ -33,7 +33,11 @@
             [season]="item.seasonsCount ?? item.season"
             [year]="item.releaseYear"
             [duration]="item.duration"
-            [rating]="item.rating" />
+            [rating]="item.rating"
+            [isCompleted]="item.isCompleted ?? false"
+            [progress]="item.progress ?? 0"
+            [isMarking]="markingIds().has(item.id)"
+            (markSeen)="markFilmSeen.emit($event)" />
         } @empty {
           <p class="text-neutral-500 text-sm italic py-2">Nessun elemento disponibile.</p>
         }

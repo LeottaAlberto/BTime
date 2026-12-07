@@ -1,4 +1,4 @@
-import { Component, input, InputSignal } from "@angular/core";
+import { Component, input, InputSignal, output } from "@angular/core";
 import { GResumeCardComponent } from "../g-resume-card.component/g-resume-card.component";
 import { GPosterCardComponent } from "../g-poster-card.component/g-poster-card.component";
 
@@ -12,4 +12,6 @@ export class GMediaRowComponent {
   public isVertical: InputSignal<boolean> = input<boolean>(false);
   public titleRow: InputSignal<string> = input<string>("");
   public items: InputSignal<any[]> = input<any[]>([]);
+  public markingIds: InputSignal<Set<string>> = input<Set<string>>(new Set());
+  public markFilmSeen = output<string>();
 }
