@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.14.0](https://github.com/LeottaAlberto/BTime/compare/v1.13.0...v1.14.0) (2026-12-07)
+
+
+### Features
+
+* add duration resolution method to handle backend duration formats ([929e886](https://github.com/LeottaAlberto/BTime/commit/929e886865d06fdc7c5c5a616ca5228a8b49ae7b))
+* add marking functionality for films with progress tracking and error handling ([90082c4](https://github.com/LeottaAlberto/BTime/commit/90082c4624c0072670733344c6f693afb80de48e))
+* add maximum length validation for episode description ([1a364b3](https://github.com/LeottaAlberto/BTime/commit/1a364b3a8e9e710ecbd489bc4547780bf8902976))
+* add progress tracking properties to MovieCard interface ([383cd35](https://github.com/LeottaAlberto/BTime/commit/383cd35246062b7c80955e74c7041ad0d5a47ab4))
+* enhance episode title display with episode number ([c280aa4](https://github.com/LeottaAlberto/BTime/commit/c280aa41b44af41b9ccd8261f93b6863604291b7))
+* enhance g-media-row component with marking and progress tracking for films ([da1c6d0](https://github.com/LeottaAlberto/BTime/commit/da1c6d0e3504d2cc54a26518a1b0dac23e8bee8f))
+* enhance movie and episode progress tracking with completion status ([7ac4240](https://github.com/LeottaAlberto/BTime/commit/7ac4240b3822d1e1708bcc698a70c1322c2b367b))
+* implement "Mark as Seen" functionality with progress tracking for episodes ([07f49a4](https://github.com/LeottaAlberto/BTime/commit/07f49a47c8aefe441046865a8fdee50134bf2e82))
+* implement "Mark as Seen" functionality with progress tracking for films ([441d2f9](https://github.com/LeottaAlberto/BTime/commit/441d2f94fb837bd1a0dfb78db0dd2708a9abd948))
+* implement marking functionality for episodes with progress tracking and error handling ([b2f8688](https://github.com/LeottaAlberto/BTime/commit/b2f868870dd68333a3052f9556d48a930a7fe4c5))
+* refactor MovieCardRes class by removing unnecessary whitespace and maintaining property order ([a0f7986](https://github.com/LeottaAlberto/BTime/commit/a0f7986e0fe8979be929aa2190c7f30ecd383a1b))
+
 ## [1.13.0](https://github.com/LeottaAlberto/BTime/compare/v1.12.1...v1.13.0) (2026-12-03)
 
 
